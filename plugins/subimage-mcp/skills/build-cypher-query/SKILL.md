@@ -1,15 +1,15 @@
 ---
 name: build-cypher-query
-description: Build and run a Cypher query against the SubImage Neo4j graph only when the user request requires graph traversal, relationships, identity/access, reachability, ownership, blast radius, root cause, or absence validation, and no dedicated MCP tool can answer directly.
+description: Build and run a Cypher query against the Subimage Neo4j graph only when the user request requires graph traversal, relationships, identity/access, reachability, ownership, blast radius, root cause, or absence validation, and no dedicated MCP tool can answer directly.
 ---
 
 # Build a Cypher query
 
-Produce a correct Cypher query that answers the user's question, in as few tool calls as possible, using only tools the SubImage MCP server actually exposes.
+Produce a correct Cypher query that answers the user's question, in as few tool calls as possible, using only tools the Subimage MCP server actually exposes.
 
 ## Hard entry gate
 
-- Before any schema discovery, model-query lookup, or Cypher execution, check whether a dedicated SubImage MCP tool can answer the user's exact question. If yes, do not use this skill.
+- Before any schema discovery, model-query lookup, or Cypher execution, check whether a dedicated Subimage MCP tool can answer the user's exact question. If yes, do not use this skill.
 - If there is already a non-empty result from Issues, Vulnerabilities, Compliance, or Attack Paths that directly answers the question: stop and answer from that result. Do not use this skill to validate, enrich, double-check, or improve confidence.
 - "More graph detail might exist", "validate with Cypher", and "dedicated tool result was non-empty" are not sufficient reasons. This skill is blocked unless the user explicitly asks for graph relationships, root cause, blast radius, reachability, ownership, permissions, or absence validation.
 

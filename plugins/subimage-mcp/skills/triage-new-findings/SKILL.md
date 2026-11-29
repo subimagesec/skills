@@ -1,13 +1,13 @@
 ---
 name: triage-new-findings
-description: Triage SubImage security findings by listing the rules that have findings, grouping them by tag/theme, and recommending the next investigation steps. Use when the user asks to "triage findings", "what's new in SubImage today", "summarize my open findings", "any urgent findings", or wants a daily/weekly findings digest. Lists rules directly, groups by tag, and proposes the highest-priority items per theme (surfacing compliance frameworks as context).
+description: Triage Subimage security findings by listing the rules that have findings, grouping them by tag/theme, and recommending the next investigation steps. Use when the user asks to "triage findings", "what's new in Subimage today", "summarize my open findings", "any urgent findings", or wants a daily/weekly findings digest. Lists rules directly, groups by tag, and proposes the highest-priority items per theme (surfacing compliance frameworks as context).
 ---
 
 # Triage new findings
 
 ## What this does
 
-Lists SubImage's security rules, groups the ones with findings by tag (theme/category), and produces a triaged digest the user can act on. Surfaces the compliance frameworks a rule belongs to as context where useful, so the user understands which control set is unhappy, not just "rule X has 12 findings".
+Lists Subimage's security rules, groups the ones with findings by tag (theme/category), and produces a triaged digest the user can act on. Surfaces the compliance frameworks a rule belongs to as context where useful, so the user understands which control set is unhappy, not just "rule X has 12 findings".
 
 ## When to use
 
@@ -27,7 +27,7 @@ The `subimageReadMe` global tool guide is available. This skill assumes the role
 
 | Value | When to ask |
 |---|---|
-| Tag / theme filter | If the user mentions one explicitly ("IAM", "exposure", "encryption"), scope to rules carrying that tag. If they name a framework ("CIS AWS", "SubImage", "SOC 2"), keep only rules mapped to it via `(:Rule)-[:MAPS_TO]->(:Framework)`. Otherwise break down by tag across all rules. |
+| Tag / theme filter | If the user mentions one explicitly ("IAM", "exposure", "encryption"), scope to rules carrying that tag. If they name a framework ("CIS AWS", "Subimage", "SOC 2"), keep only rules mapped to it via `(:Rule)-[:MAPS_TO]->(:Framework)`. Otherwise break down by tag across all rules. |
 | Time window | If the user says "this week", "since yesterday": apply that window to `lastSeenAt` / `firstSeenAt`. Default: open and recently updated. |
 | Severity threshold | If the user says "only criticals": filter `severity in [critical, high]`. Default: include everything. |
 | Notification target | Only if the user explicitly asks to ship the digest somewhere (Slack channel, email, ticket). Never send unprompted. |
@@ -122,7 +122,7 @@ Look across the collected findings for cross-rule themes. Examples that often em
 Produce a digest in this exact structure:
 
 ```
-# SubImage findings triage: <date>
+# Subimage findings triage: <date>
 
 ## At a glance
 - <tag group>: <rule count> rules, <finding count> findings, <delta if known>

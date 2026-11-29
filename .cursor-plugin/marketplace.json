@@ -1,23 +1,23 @@
 {
 	"name": "subimage",
 	"owner": {
-		"name": "SubImage",
+		"name": "Subimage",
 		"email": "support@subimage.io"
 	},
 	"metadata": {
-		"description": "Agent skills for SubImage, the cloud-native security platform: onboarding cloud/SaaS data sources and operator workflows over the SubImage MCP server.",
-		"version": "0.2.4"
+		"description": "Agent skills for Subimage, the cloud-native security platform: onboarding cloud/SaaS data sources and operator workflows over the Subimage MCP server.",
+		"version": "0.2.5"
 	},
 	"plugins": [
 		{
 			"name": "subimage-setup",
 			"source": "./plugins/subimage-setup",
-			"description": "Onboard cloud and SaaS data sources into SubImage from your IaC or CLI environment (AWS, GCP, Azure, GitHub, Kubernetes outpost)."
+			"description": "Onboard cloud and SaaS data sources into Subimage from your IaC or CLI environment (AWS, GCP, Azure, GitHub, Kubernetes outpost)."
 		},
 		{
 			"name": "subimage-mcp",
 			"source": "./plugins/subimage-mcp",
-			"description": "Operator workflows over the SubImage MCP server: triage findings, investigate CVEs, trace package origin, review attack paths, audit coverage, author Cypher queries and custom rules, and identify Infrastructure-as-Code repositories."
+			"description": "Operator workflows over the Subimage MCP server: triage findings, investigate CVEs, trace package origin, review attack paths, audit coverage, author Cypher queries and custom rules, and identify Infrastructure-as-Code repositories."
 		}
 	]
 }

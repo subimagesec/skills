@@ -7,7 +7,7 @@ description: Answer questions about findings, compliance posture, vulnerabilitie
 
 ## What this does
 
-SubImage derives its security observations from the graph and stores the active
+Subimage derives its security observations from the graph and stores the active
 ones back in it as `Signal` nodes. A finding, a vulnerability, and an attack path
 are all `:Signal` with one domain label, so "which buckets fail the public-access
 rule", "which CVEs are KEV-listed", and "how does an attacker reach the admin
@@ -34,7 +34,7 @@ Do NOT load it for:
   alerts"): those are the tool's native nodes, not Signals. Use
   `inventory-via-cypher`, which maps the product to its native label. Naming an
   identity provider, cloud provider or SaaS app ("Okta findings", "findings on
-  our GitHub repos") does not make it a security tool: those are SubImage
+  our GitHub repos") does not make it a security tool: those are Subimage
   findings about its resources, and stay here.
 - **what-if scenario modeling**: `subimageGetScenarioCapabilities`, then
   `subimageCreateAttackPathScenario`.

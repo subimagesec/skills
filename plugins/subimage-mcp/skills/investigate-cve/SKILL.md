@@ -1,13 +1,13 @@
 ---
 name: investigate-cve
-description: Investigate a specific CVE in SubImage end-to-end (severity, KEV status, affected resources, fixability) and offer to pivot into attack-path exploration on the impacted assets. Use when the user mentions a CVE id ("CVE-2024-3094", "what's affected by CVE-2023-44487"), asks to "investigate this CVE", "is this CVE exploitable in our environment", "should we patch this", or hands off a vendor advisory. Always finishes by asking whether to chain into review-attack-path.
+description: Investigate a specific CVE in Subimage end-to-end (severity, KEV status, affected resources, fixability) and offer to pivot into attack-path exploration on the impacted assets. Use when the user mentions a CVE id ("CVE-2024-3094", "what's affected by CVE-2023-44487"), asks to "investigate this CVE", "is this CVE exploitable in our environment", "should we patch this", or hands off a vendor advisory. Always finishes by asking whether to chain into review-attack-path.
 ---
 
 # Investigate a specific CVE
 
 ## What this does
 
-Given a CVE id, pulls SubImage's full picture for it: severity, KEV status, affected packages and resources, available fixes, and a one-line recommended action. After the static summary, offers to pivot into attack-path analysis on the impacted assets so the user can answer the harder question: "is this CVE actually exploitable here?"
+Given a CVE id, pulls Subimage's full picture for it: severity, KEV status, affected packages and resources, available fixes, and a one-line recommended action. After the static summary, offers to pivot into attack-path analysis on the impacted assets so the user can answer the harder question: "is this CVE actually exploitable here?"
 
 Scanned artifacts are either container **Images** (registry pull) or **FilesystemSnapshots** (source checkout for PaaS providers like Railway that do not instantiate images). Treat both as first-class; an empty image list is not "no impact" when snapshots are affected. Authoritative Cypher shapes live in `subimage-mcp:signals-via-cypher`.
 
@@ -88,7 +88,7 @@ Five things this query encodes that a shorter one gets wrong:
 `toUpper()` matters because CVE ids are uppercase in the graph and users type
 them either way.
 
-If the query returns no rows, the CVE is not present in this tenant's data. Stop and tell the user: "SubImage has no record of `<CVE_ID>` in your environment. Either it does not affect any synced asset, or vulnerability scanning is not enabled for the relevant module. Run `subimage-mcp:improve-subimage-coverage` to check coverage."
+If the query returns no rows, the CVE is not present in this tenant's data. Stop and tell the user: "Subimage has no record of `<CVE_ID>` in your environment. Either it does not affect any synced asset, or vulnerability scanning is not enabled for the relevant module. Run `subimage-mcp:improve-subimage-coverage` to check coverage."
 
 If every row comes back `status = 'accepted'`, the CVE **is** present and someone
 accepted the risk. Do not use the "no record" wording. Lead with that instead:
@@ -156,7 +156,7 @@ If nothing is fixable, note that explicitly in the summary; the next action shif
 
 ### 3. Optional internet enrichment (agent judgment)
 
-SubImage tells you where the CVE lands; the public record tells you how dangerous it is in the wild. Reach for `WebSearch` **only when it would change the recommendation**, not for every CVE. Good triggers:
+Subimage tells you where the CVE lands; the public record tells you how dangerous it is in the wild. Reach for `WebSearch` **only when it would change the recommendation**, not for every CVE. Good triggers:
 
 - The CVE is KEV, `ssvc_exploitation` is `active`, or it is critical, and the user is deciding patch priority.
 - No fix is available (need mitigations / workarounds from the advisory).
@@ -165,7 +165,7 @@ SubImage tells you where the CVE lands; the public record tells you how dangerou
 
 When triggered, run at most ~1-3 focused searches (e.g. the NVD/vendor advisory, public PoC / exploit availability, active-exploitation reports). Use `WebFetch` to read a specific advisory URL the search surfaces. Fold the result into the summary as a short **External context** subsection (exploit maturity, notable advisories, mitigations) with source links.
 
-When not triggered, skip it and instead offer it as a one-line follow-up ("Want me to check public exploit / PoC availability for this CVE?"). Never let web text override SubImage's environment-specific data: the graph is authoritative for *what you run*; the web is context for *how bad it is*.
+When not triggered, skip it and instead offer it as a one-line follow-up ("Want me to check public exploit / PoC availability for this CVE?"). Never let web text override Subimage's environment-specific data: the graph is authoritative for *what you run*; the web is context for *how bad it is*.
 
 ### 4. Optional graph follow-up
 
@@ -271,7 +271,7 @@ This converts a static CVE finding into a live exploitability question, which is
 - Auto-pivoting to attack paths without confirmation. The user should opt in.
 - Listing every affected resource. Top 5 + a count is enough.
 - Web-searching every CVE reflexively. The internet step is for KEV/critical/no-fix/exploitability questions; otherwise offer it, don't run it.
-- Letting public web text override SubImage data about what you actually run. The graph is authoritative for your environment.
+- Letting public web text override Subimage data about what you actually run. The graph is authoritative for your environment.
 - Treating zero `:Image` hits as "not in environment" when `:FilesystemSnapshot` findings exist for the same CVE.
 
 ## References

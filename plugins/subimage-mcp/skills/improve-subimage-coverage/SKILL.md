@@ -1,9 +1,9 @@
 ---
 name: improve-subimage-coverage
-description: Audit the current repo for cloud / SaaS providers that are NOT yet wired into SubImage, then list the security rules with findings and surface the top actionable ones grouped by tag. Use when the user asks to "improve SubImage coverage", "what should I connect to SubImage", "audit SubImage coverage", "what's missing in my SubImage setup", or runs this on a recurring schedule against their IaC repo. Closes the loop between "I have IaC defining X" and "SubImage tells me what's wrong with X".
+description: Audit the current repo for cloud / SaaS providers that are NOT yet wired into Subimage, then list the security rules with findings and surface the top actionable ones grouped by tag. Use when the user asks to "improve Subimage coverage", "what should I connect to Subimage", "audit Subimage coverage", "what's missing in my Subimage setup", or runs this on a recurring schedule against their IaC repo. Closes the loop between "I have IaC defining X" and "Subimage tells me what's wrong with X".
 ---
 
-# Improve SubImage coverage
+# Improve Subimage coverage
 
 ## What this does
 
@@ -13,7 +13,7 @@ Three passes:
 2. **Cross-reference** with `subimageListModules` to compute coverage gaps and link them to the right setup skill.
 3. **Inspect** the security rules that have findings: list them directly, group by tag, and surface the top actionable ones, prioritizing tags whose resources come from a recently-detected or newly-enabled provider.
 
-This is the bridge between IaC reality and SubImage observability. Most other skills assume the wiring is already done; this one finds the wiring that is missing and the findings that prove it would have been worth doing.
+This is the bridge between IaC reality and Subimage observability. Most other skills assume the wiring is already done; this one finds the wiring that is missing and the findings that prove it would have been worth doing.
 
 ## When to use
 
@@ -33,7 +33,7 @@ This is the bridge between IaC reality and SubImage observability. Most other sk
 
 ### 1. Detect providers from the local repo
 
-Build a set `detected_providers` of raw Terraform provider names from these signals. They are read-only; nothing here mutates the repo. The next step normalizes this set to SubImage module slugs (`detected_modules`).
+Build a set `detected_providers` of raw Terraform provider names from these signals. They are read-only; nothing here mutates the repo. The next step normalizes this set to Subimage module slugs (`detected_modules`).
 
 **Terraform providers** (strongest signal):
 
@@ -43,9 +43,9 @@ grep -rEho 'provider[[:space:]]+"(aws|google|azurerm|github|kubernetes|okta|clou
   | sort -u
 ```
 
-Normalize each Terraform provider name to the matching SubImage module slug **before any diff**; the raw provider names and the module slugs are not the same vocabulary (`google` ≠ `gcp`, `azurerm` ≠ `azure`). Apply this map:
+Normalize each Terraform provider name to the matching Subimage module slug **before any diff**; the raw provider names and the module slugs are not the same vocabulary (`google` ≠ `gcp`, `azurerm` ≠ `azure`). Apply this map:
 
-| Terraform provider | SubImage module slug |
+| Terraform provider | Subimage module slug |
 |---|---|
 | `aws` | `aws` |
 | `google` | `gcp` |
@@ -56,7 +56,7 @@ Normalize each Terraform provider name to the matching SubImage module slug **be
 | `okta` | `okta` |
 | `cloudflare` | `cloudflare` |
 | `tailscale` | `tailscale` |
-| `datadog` | none yet (note as "no SubImage module") |
+| `datadog` | none yet (note as "no Subimage module") |
 | `slack` | `slack` |
 | `pagerduty` | `pagerduty` |
 | `sentry` | `sentry` |
@@ -65,7 +65,7 @@ Normalize each Terraform provider name to the matching SubImage module slug **be
 | `sentinelone` | `sentinelone` |
 | `crowdstrike` | `crowdstrike` |
 
-After mapping, `detected_modules` is the **set of SubImage module slugs** the repo touches. Drop entries whose mapped slug is `none`: they cannot be a coverage gap by definition.
+After mapping, `detected_modules` is the **set of Subimage module slugs** the repo touches. Drop entries whose mapped slug is `none`: they cannot be a coverage gap by definition.
 
 **CLI / environment signals** (weaker, but useful when no IaC):
 
@@ -84,27 +84,27 @@ git remote -v 2>/dev/null | awk '{print $2}' | sort -u  # github.com / gitlab.co
 
 Treat manifest hits as additive but lower-confidence than Terraform providers.
 
-### 2. List enabled SubImage modules
+### 2. List enabled Subimage modules
 
 ```
 subimageListModules()
 ```
 
-Build set `enabled_modules` from rows where the module is enabled (configured and connected, not just listed). The values here are SubImage module slugs (`aws`, `gcp`, `azure`, `kubernetes`, ...), which is why step 1 must normalize the Terraform provider names before this step runs.
+Build set `enabled_modules` from rows where the module is enabled (configured and connected, not just listed). The values here are Subimage module slugs (`aws`, `gcp`, `azure`, `kubernetes`, ...), which is why step 1 must normalize the Terraform provider names before this step runs.
 
 ### 3. Compute coverage gaps
 
 `coverage_gaps = detected_modules \ enabled_modules`
 
-Both sides are SubImage module slugs after step 1's normalization. If you skipped the mapping, you will report false gaps (e.g. report `google` as missing while the `gcp` module is enabled).
+Both sides are Subimage module slugs after step 1's normalization. If you skipped the mapping, you will report false gaps (e.g. report `google` as missing while the `gcp` module is enabled).
 
 For each gap, classify:
 
-- **Tier 1 (skill exists)**: `aws`, `gcp`, `azure`, `github`, `kubernetes` (use `connect-kubernetes-outpost` when the cluster API is private), `declarative_schema`. Link directly to the matching `subimage-setup:connect-<module>` skill (loaded by the SubImage marketplace plugin).
-- **Tier 2 (no skill yet)**: any other module SubImage supports. Link to `https://docs.subimage.io/docs/modules/<module>`.
-- **No SubImage module**: e.g. `datadog`. Note it without a link.
+- **Tier 1 (skill exists)**: `aws`, `gcp`, `azure`, `github`, `kubernetes` (use `connect-kubernetes-outpost` when the cluster API is private), `declarative_schema`. Link directly to the matching `subimage-setup:connect-<module>` skill (loaded by the Subimage marketplace plugin).
+- **Tier 2 (no skill yet)**: any other module Subimage supports. Link to `https://docs.subimage.io/docs/modules/<module>`.
+- **No Subimage module**: e.g. `datadog`. Note it without a link.
 
-Also note the inverse: modules enabled in SubImage that you do NOT see in the repo. Usually fine (they may be wired elsewhere), but worth flagging if it is something the user clearly does not own anymore.
+Also note the inverse: modules enabled in Subimage that you do NOT see in the repo. Usually fine (they may be wired elsewhere), but worth flagging if it is something the user clearly does not own anymore.
 
 ### 4. List the rules directly
 
@@ -163,17 +163,17 @@ Capture: a few representative resources (with entity tags), account or project d
 Use this exact structure:
 
 ```
-# SubImage coverage audit: <repo path or org name>
+# Subimage coverage audit: <repo path or org name>
 
-## Coverage gaps (detected here, not enabled in SubImage)
+## Coverage gaps (detected here, not enabled in Subimage)
 - **<provider>** → <Tier 1 link to setup skill> *(recommended next step)*
 - **<provider>** → <Tier 2 link to docs>
-- **<provider>** → no SubImage module yet, skip
+- **<provider>** → no Subimage module yet, skip
 
-If empty: "No coverage gaps detected. Every provider this repo touches is enabled in SubImage."
+If empty: "No coverage gaps detected. Every provider this repo touches is enabled in Subimage."
 
 ## Enabled but not detected here
-- <module>: enabled in SubImage but not visible in this repo. (Usually fine; just confirm ownership.)
+- <module>: enabled in Subimage but not visible in this repo. (Usually fine; just confirm ownership.)
 
 If empty: omit this section.
 
@@ -203,7 +203,7 @@ Do not auto-load. The user opts in.
 ## Anti-patterns
 
 - Treating manifest hits as authoritative. `boto3` in a requirements file does not mean AWS is in production; Terraform `provider "aws"` does.
-- Recommending modules SubImage does not support. Only Tier 1 / Tier 2 modules. Note unsupported providers without linking.
+- Recommending modules Subimage does not support. Only Tier 1 / Tier 2 modules. Note unsupported providers without linking.
 - Generating a wall of findings. Top 5 is the budget; deeper goes into `subimage-mcp:triage-new-findings`.
 - Pivoting into actually configuring a module from this skill. Hand off.
 - Using Cypher to invent coverage data. Use `subimageListModules` directly; it is the canonical source.

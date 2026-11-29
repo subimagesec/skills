@@ -106,7 +106,7 @@ For every hit, decide whether the reference is public-surface (documented API, p
 
 ### Step 5: Redundant or obvious prerequisites
 
-This repo dropped per-skill "Requires a connected SubImage tenant" / "Connected to SubImage via MCP" phrasings because they are obvious for every `subimage-mcp` skill. Re-check that the new skill did not reintroduce them:
+This repo dropped per-skill "Requires a connected Subimage tenant" / "Connected to Subimage via MCP" phrasings because they are obvious for every `subimage-mcp` skill. Re-check that the new skill did not reintroduce them:
 
 ```bash
 grep -niE 'connected (sub[iI]mage tenant|via mcp|to sub[iI]mage)|requires a connected' "$SKILL_PATH" || echo "OK"

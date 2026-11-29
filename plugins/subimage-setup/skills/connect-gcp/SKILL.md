@@ -1,18 +1,18 @@
 ---
 name: connect-gcp
-description: Connect a Google Cloud organization to SubImage with Workload Identity Federation or, only when WIF is not possible, a service account JSON key. Use when the user asks to "connect GCP to SubImage", "set up GCP scanning", "wire GCP into SubImage", or works in a Terraform repo and wants SubImage to inventory GCP projects, folders, IAM, and Artifact Registry images. Covers Terraform and gcloud paths.
+description: Connect a Google Cloud organization to Subimage with Workload Identity Federation or, only when WIF is not possible, a service account JSON key. Use when the user asks to "connect GCP to Subimage", "set up GCP scanning", "wire GCP into Subimage", or works in a Terraform repo and wants Subimage to inventory GCP projects, folders, IAM, and Artifact Registry images. Covers Terraform and gcloud paths.
 ---
 
-# Connect GCP to SubImage
+# Connect GCP to Subimage
 
 ## What this does
 
-Creates a Google Workload Identity Pool and AWS provider that trust the SubImage tenant AWS role, grants Google Cloud IAM roles directly to that WIF principal, and gives the user the three values to enter in the SubImage GCP module. Service account JSON keys are covered only as a fallback for environments that cannot use WIF.
+Creates a Google Workload Identity Pool and AWS provider that trust the Subimage tenant AWS role, grants Google Cloud IAM roles directly to that WIF principal, and gives the user the three values to enter in the Subimage GCP module. Service account JSON keys are covered only as a fallback for environments that cannot use WIF.
 
 ## When to use
 
-✅ User wants to onboard a Google Cloud organization, folder, or project into SubImage.
-✅ User asks for GCP WIF setup, IAM bindings, Terraform, or `gcloud` commands for SubImage scanning.
+✅ User wants to onboard a Google Cloud organization, folder, or project into Subimage.
+✅ User asks for GCP WIF setup, IAM bindings, Terraform, or `gcloud` commands for Subimage scanning.
 ✅ User is in their IaC repo and wants to commit the GCP setup as code.
 
 ❌ User wants to scan GKE pods at the Kubernetes layer: this skill stops at the GCP resource/IAM layer; combine with `subimage-setup:connect-kubernetes-outpost` if the cluster API is private.
@@ -25,11 +25,11 @@ Before generating commands or HCL, collect these values. **If any are missing, a
 | Value | Where to find it | If missing, ask |
 |---|---|---|
 | `<ORG_ID>` | Numeric organization ID. `gcloud organizations list` returns it. | "What is your GCP organization ID? Run `gcloud organizations list` to find it." |
-| `<HOST_PROJECT>` | Project that will own the Workload Identity Pool and absorb API billing. Pick an existing infra/security project or create one. | "Which GCP project should host the SubImage Workload Identity Pool and absorb API billing?" |
-| `<TENANT_ACCOUNT_ID>` | SubImage tenant AWS account ID. SubImage auto-fills this in **Settings -> Modules -> GCP** and in the GCP setup docs. It is also visible in the AWS module principal ARN. | "What is your SubImage tenant AWS account ID? It should be a 12-digit AWS account ID from the GCP setup docs or the AWS principal ARN." |
-| `<TENANT_ID>` | SubImage tenant slug. Same setup docs table; also appears in `<TENANT_ID>-subimage-readonly`. | "What is your SubImage tenant ID? It is the slug used in `<TENANT_ID>-subimage-readonly`." |
-| Coverage scope | Org root, a folder, or a single project. | "Should SubImage cover the entire organization, a specific folder, or one project?" |
-| GAR scanning | Whether SubImage should scan images in Google Artifact Registry. | "Should SubImage scan container images stored in Google Artifact Registry? If yes, which projects or repositories contain them?" |
+| `<HOST_PROJECT>` | Project that will own the Workload Identity Pool and absorb API billing. Pick an existing infra/security project or create one. | "Which GCP project should host the Subimage Workload Identity Pool and absorb API billing?" |
+| `<TENANT_ACCOUNT_ID>` | Subimage tenant AWS account ID. Subimage auto-fills this in **Settings -> Modules -> GCP** and in the GCP setup docs. It is also visible in the AWS module principal ARN. | "What is your Subimage tenant AWS account ID? It should be a 12-digit AWS account ID from the GCP setup docs or the AWS principal ARN." |
+| `<TENANT_ID>` | Subimage tenant slug. Same setup docs table; also appears in `<TENANT_ID>-subimage-readonly`. | "What is your Subimage tenant ID? It is the slug used in `<TENANT_ID>-subimage-readonly`." |
+| Coverage scope | Org root, a folder, or a single project. | "Should Subimage cover the entire organization, a specific folder, or one project?" |
+| GAR scanning | Whether Subimage should scan images in Google Artifact Registry. | "Should Subimage scan container images stored in Google Artifact Registry? If yes, which projects or repositories contain them?" |
 | Optional roles | Whether to include `cloudasset.viewer`, `bigquery.dataViewer`, `bigquery.connectionUser`, `cloudsql.viewer`, `notebooks.viewer`, or `run.viewer`. | "Do you want optional coverage for Cloud Asset Inventory policy bindings, BigQuery, Cloud SQL, Notebooks, or Cloud Run? Default: only the three required roles." |
 | Path choice | Terraform or `gcloud`. | "Which path: Terraform (recommended for IaC repos) or `gcloud` (one-off setup)?" |
 
@@ -38,7 +38,7 @@ Suggested IDs:
 ```text
 Workload Identity Pool ID: subimage-wip
 AWS provider ID: subimage-aws-provider
-SubImage AWS role name: <TENANT_ID>-subimage-readonly
+Subimage AWS role name: <TENANT_ID>-subimage-readonly
 ```
 
 ## Permissions baseline
@@ -67,12 +67,12 @@ Optional roles:
 
 Read these before generating commands; they correct the most common wrong assumptions.
 
-- **SubImage uses direct WIF credentials.** It stores `gcp_wif_project_number`, `gcp_wif_pool_id`, and `gcp_wif_provider_id`, then creates AWS external-account credentials directly. It does not impersonate a Google service account for WIF. Do not bind scanner roles to a service account unless using the service-account-key fallback.
+- **Subimage uses direct WIF credentials.** It stores `gcp_wif_project_number`, `gcp_wif_pool_id`, and `gcp_wif_provider_id`, then creates AWS external-account credentials directly. It does not impersonate a Google service account for WIF. Do not bind scanner roles to a service account unless using the service-account-key fallback.
 - **Bind roles to the WIF principal itself.** The principal must be `principalSet://iam.googleapis.com/projects/<HOST_PROJECT_NUMBER>/locations/global/workloadIdentityPools/<POOL_ID>/attribute.aws_role/arn:aws:sts::<TENANT_ACCOUNT_ID>:assumed-role/<TENANT_ID>-subimage-readonly`.
 - **Token exchange success is not enough.** STS can issue a Google token while GCP APIs still return `PERMISSION_DENIED` if the IAM roles were granted to a service account, the wrong pool, the wrong host project number, or the wrong principal attribute.
 - **AWS role ARN vs assumed-role ARN differ.** The AWS IAM role is `arn:aws:iam::<TENANT_ACCOUNT_ID>:role/<TENANT_ID>-subimage-readonly`. The WIF principal uses the STS assumed-role form: `arn:aws:sts::<TENANT_ACCOUNT_ID>:assumed-role/<TENANT_ID>-subimage-readonly`.
 - **GAR image scanning needs Artifact Registry access.** If the user wants vulnerability/SBOM scanning for GAR images, grant `roles/artifactregistry.reader` on the relevant repositories or projects. Organization scope is easiest but broader than necessary.
-- **Sync calls bill against the host project.** Enable APIs on the host project that owns the pool/provider. Optional API gaps do not break the whole sync; SubImage logs warnings and skips those collectors.
+- **Sync calls bill against the host project.** Enable APIs on the host project that owns the pool/provider. Optional API gaps do not break the whole sync; Subimage logs warnings and skips those collectors.
 - **Selective sync has hidden dependencies.** `policy_bindings` depends on `iam`. `permission_relationships` depends on both `iam` and `policy_bindings`. `bigquery_connection` depends on `bigquery`.
 - **Do not pass placeholder strings.** Substitute `<ORG_ID>`, `<HOST_PROJECT>`, `<TENANT_ACCOUNT_ID>`, and `<TENANT_ID>` before running any command.
 - **A Secrets Manager ARN needs the separate Secrets account setup.** `SubImageScanRole` does not grant secret access. Before using an ARN for the service-account-key fallback, configure the account and `SubImageSecretsRole` as described below.
@@ -276,9 +276,9 @@ gcloud services enable bigquery.googleapis.com --project="$HOST_PROJECT"
 gcloud services enable bigqueryconnection.googleapis.com --project="$HOST_PROJECT"
 ```
 
-## Register the module in SubImage
+## Register the module in Subimage
 
-1. SubImage -> **Modules -> Add -> gcp**.
+1. Subimage -> **Modules -> Add -> gcp**.
 2. Enter the WIF values:
    - `gcp_wif_project_number`: host project number (`$HOST_PROJECT_NUMBER` or Terraform output `subimage_gcp_wif_project_number`)
    - `gcp_wif_pool_id`: `subimage-wip` unless changed
@@ -295,7 +295,7 @@ Use this only when WIF is not possible. This path is separate from WIF:
 1. Create a service account in the host project.
 2. Grant the same required and optional roles to `serviceAccount:<SA_EMAIL>` at the chosen scope.
 3. Generate a JSON key and treat it as a credential.
-4. Register only `gcp_service_account_key` in SubImage. Do not also enter WIF fields.
+4. Register only `gcp_service_account_key` in Subimage. Do not also enter WIF fields.
 
 Minimal `gcloud` fallback:
 
@@ -322,20 +322,20 @@ gcloud iam service-accounts keys create subimage-sa.json \
   --iam-account="$SA_EMAIL"
 ```
 
-Store the key in AWS Secrets Manager and paste the ARN into `gcp_service_account_key`, or paste the JSON into SubImage's managed secret field.
+Store the key in AWS Secrets Manager and paste the ARN into `gcp_service_account_key`, or paste the JSON into Subimage's managed secret field.
 
 If using AWS Secrets Manager:
 
-1. Open SubImage → **Settings → Configuration** and save the AWS account ID that owns the secret.
-2. Copy the SubImage-generated External ID.
+1. Open Subimage → **Settings → Configuration** and save the AWS account ID that owns the secret.
+2. Copy the Subimage-generated External ID.
 3. Deploy `SubImageSecretsRole` in that account with a trust-policy `sts:ExternalId` condition matching the copied value.
 4. Paste the secret ARN into `gcp_service_account_key`.
 
-SubImage supports one Secrets account per tenant. The managed secret field does not require this AWS setup.
+Subimage supports one Secrets account per tenant. The managed secret field does not require this AWS setup.
 
 ## Verification
 
-There is no customer-side `gcloud --impersonate-service-account` check for the direct-WIF path because SubImage does not impersonate a Google service account. Verify the setup by checking the IAM binding target and then running the SubImage sync.
+There is no customer-side `gcloud --impersonate-service-account` check for the direct-WIF path because Subimage does not impersonate a Google service account. Verify the setup by checking the IAM binding target and then running the Subimage sync.
 
 Useful pre-sync checks:
 

@@ -1,9 +1,9 @@
 ---
 name: connect-azure
-description: Connect an Azure tenant to SubImage by creating a service principal with Reader role on the subscriptions you want scanned. Use when the user asks to "connect Azure to SubImage", "set up Azure scanning", "create the SubImage Azure SP", "wire Azure into SubImage", or works in a Terraform repo and wants SubImage to inventory their Azure subscriptions, resource groups, and Entra. Covers Terraform and az-cli paths, plus a one-time delegated sync for tenants that can't create a service principal.
+description: Connect an Azure tenant to Subimage by creating a service principal with Reader role on the subscriptions you want scanned. Use when the user asks to "connect Azure to Subimage", "set up Azure scanning", "create the Subimage Azure SP", "wire Azure into Subimage", or works in a Terraform repo and wants Subimage to inventory their Azure subscriptions, resource groups, and Entra. Covers Terraform and az-cli paths, plus a one-time delegated sync for tenants that can't create a service principal.
 ---
 
-# Connect Azure to SubImage
+# Connect Azure to Subimage
 
 ## What this does
 
@@ -11,8 +11,8 @@ Registers an application in Microsoft Entra (Azure AD), creates a service princi
 
 ## When to use
 
-✅ User wants to onboard one or more Azure subscriptions, or a Management Group root, into SubImage.
-✅ User asks for the Azure service principal, role assignment, or Terraform for SubImage scanning.
+✅ User wants to onboard one or more Azure subscriptions, or a Management Group root, into Subimage.
+✅ User asks for the Azure service principal, role assignment, or Terraform for Subimage scanning.
 ✅ User is in their IaC repo and wants the Azure setup committed as code.
 
 ❌ User wants Entra ID (users, groups, sign-ins) or Intune coverage: this skill only covers the Azure resource plane. Add the **microsoft** module on top.
@@ -25,7 +25,7 @@ Before running anything, collect these. **If any are missing, ask the user expli
 | Value | Where to find it | If missing, ask |
 |---|---|---|
 | `<TENANT_DIRECTORY_ID>` | Azure Directory / Tenant ID. `az account show --query tenantId -o tsv`. | "What is your Azure Directory (Tenant) ID? Run `az account show --query tenantId -o tsv` to find it." |
-| `<SUBSCRIPTION_IDS>` | One or more subscription IDs SubImage should scan. | "Which Azure subscription IDs should SubImage scan? Comma-separated list, or tell me to use a Management Group root instead." |
+| `<SUBSCRIPTION_IDS>` | One or more subscription IDs Subimage should scan. | "Which Azure subscription IDs should Subimage scan? Comma-separated list, or tell me to use a Management Group root instead." |
 | `<MGMT_GROUP_ID>` | Optional: the Management Group ID if you want a single binding to cover many subs. | (Only if user picks the MG path) "What is the Management Group ID? `az account management-group list -o table`." |
 | Path choice | Terraform, `az`, or the one-time delegated sync. | "Which path: Terraform (recommended for IaC repos) or `az` CLI (one-off setup)? If you can't create a service principal at all, there is also a one-time delegated sync with your own sign-in." |
 
@@ -33,7 +33,7 @@ Before running anything, collect these. **If any are missing, ask the user expli
 
 `Reader` (built-in role) on each in-scope subscription, or once on the Management Group root.
 
-With subscription-scoped Reader, also assign `Management Group Reader` at the Tenant Root Group (or the management groups to cover). Without it, SubImage can't read the management-group hierarchy, subscription placement, or management-group role assignments. `Reader` on a management group already covers this for the groups under it.
+With subscription-scoped Reader, also assign `Management Group Reader` at the Tenant Root Group (or the management groups to cover). Without it, Subimage can't read the management-group hierarchy, subscription placement, or management-group role assignments. `Reader` on a management group already covers this for the groups under it.
 
 `Reader` is enough for resource-plane inventory. Entra ID and Intune objects are NOT covered by this role; they need API permissions on Microsoft Graph, configured via the **microsoft** module.
 
@@ -42,7 +42,7 @@ With subscription-scoped Reader, also assign `Management Group Reader` at the Te
 Read these before generating any commands; they correct the most common wrong assumptions.
 
 - **Reader covers resources only, not Entra or Intune.** Users, groups, sign-ins, devices come from Microsoft Graph and need a separate `microsoft` module connection. If the user expects Entra coverage from this skill, redirect them.
-- **SubImage scans every subscription the SP can see, not every subscription that exists.** There is no subscription toggle; control the scope with Reader bindings. New subscriptions auto-onboard only if the binding is at the Management Group root above them.
+- **Subimage scans every subscription the SP can see, not every subscription that exists.** There is no subscription toggle; control the scope with Reader bindings. New subscriptions auto-onboard only if the binding is at the Management Group root above them.
 - **Management Group bindings propagate to current AND future child subscriptions.** Use them when the user wants automatic onboarding. Use per-subscription bindings only when the scope must stay frozen.
 - **Client secrets expire.** Default expiry on `az ad sp create-for-rbac` is 1 year. Pre-create with `--years <N>` matching the customer's rotation policy, or queue a rotation reminder.
 - **An `AuthorizationFailed` on one scope usually means a missing binding, not a missing privileged role.** `Reader` grants `*/read`, including role assignments. Find the subscription or management group in the error and add `Reader` (or `Management Group Reader`) there. If `Reader` is already effective at that scope, look for a deny assignment blocking it (`az role assignment list --scope <SCOPE> --include-inherited` shows the bindings; deny assignments are under **Access control (IAM) → Deny assignments**). Never grant `User Access Administrator`: it can change access, which a read-only scanner must not have.
@@ -154,14 +154,14 @@ Pull the secret:
 terraform output -raw subimage_client_secret
 ```
 
-## Register the module in SubImage
+## Register the module in Subimage
 
-1. SubImage → **Modules → Add → azure**.
+1. Subimage → **Modules → Add → azure**.
 2. Fill:
    - `azure_tenant_id`: `<TENANT_DIRECTORY_ID>`
    - `azure_client_id`: the app id from Step 1 (or Terraform output)
    - `azure_client_secret`: the password (or its AWS Secrets Manager ARN)
-3. Save and **Run Sync**. SubImage scans every subscription the SP can see.
+3. Save and **Run Sync**. Subimage scans every subscription the SP can see.
 
 ### One-time delegated sync (no service principal)
 
@@ -190,14 +190,14 @@ A Microsoft Graph token is rejected: the **microsoft** module has its own delega
 
 ### AWS Secrets Manager option
 
-If the user chooses an ARN instead of SubImage's managed secret field:
+If the user chooses an ARN instead of Subimage's managed secret field:
 
-1. Open SubImage → **Settings → Configuration** and save the AWS account ID that owns the secret.
-2. Copy the SubImage-generated External ID.
+1. Open Subimage → **Settings → Configuration** and save the AWS account ID that owns the secret.
+2. Copy the Subimage-generated External ID.
 3. Deploy `SubImageSecretsRole` in that account with a trust-policy `sts:ExternalId` condition matching the copied value.
 4. Paste the secret ARN into `azure_client_secret`.
 
-SubImage supports one Secrets account per tenant. The managed secret field does not require this AWS setup.
+Subimage supports one Secrets account per tenant. The managed secret field does not require this AWS setup.
 
 ## Verification
 
@@ -224,7 +224,7 @@ Find the entry with `module_name: azure`. Expect `last_sync_status: success` and
 ## Troubleshooting
 
 - **`AuthorizationFailed` on a specific subscription**: that subscription is missing the Reader binding. Repeat `az role assignment create` for it, or add it to the Terraform list.
-- **Sub list looks shorter than expected**: SubImage only sees subs the SP has been granted access to. A Management Group binding fixes this in one shot.
+- **Sub list looks shorter than expected**: Subimage only sees subs the SP has been granted access to. A Management Group binding fixes this in one shot.
 - **Entra users / Intune devices missing**: expected. This module covers resources only; configure the **microsoft** module to also pull Entra and Intune.
 
 ## References

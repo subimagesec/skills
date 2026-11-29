@@ -1,20 +1,20 @@
 ---
 name: investigate-package
-description: Trace a package or dependency in SubImage from CVE or issue to package node, image, layer history, base-image versus application origin, and practical reachability. Use when the user asks "where does this package come from", "is this from the base image", "is this installed package exploitable", "trace package origin", or "why is package X on this image".
+description: Trace a package or dependency in Subimage from CVE or issue to package node, image, layer history, base-image versus application origin, and practical reachability. Use when the user asks "where does this package come from", "is this from the base image", "is this installed package exploitable", "trace package origin", or "why is package X on this image".
 ---
 
 # Investigate package origin
 
 ## What this does
 
-Answers why a package exists on an image and whether "installed" means "reachable." The workflow ties SubImage's vulnerability/package tools to graph evidence: package node, affected image, exact image layer, layer history, and source repo or lockfile clues.
+Answers why a package exists on an image and whether "installed" means "reachable." The workflow ties Subimage's vulnerability/package tools to graph evidence: package node, affected image, exact image layer, layer history, and source repo or lockfile clues.
 
 ## When to use
 
 ✅ User asks where a package came from after a CVE or Issue triage.
 ✅ User asks whether a vulnerable package is from the base image, parent image, runtime tooling, or app dependencies.
 ✅ User asks whether software being present on an image makes it exploitable.
-✅ User gives a package name/version, image digest/tag, CVE id, or SubImage Issue URL and wants to identify where the package came from.
+✅ User gives a package name/version, image digest/tag, CVE id, or Subimage Issue URL and wants to identify where the package came from.
 
 ❌ User only wants a CVE impact summary: use `subimage-mcp:investigate-cve`.
 ❌ User only wants where an image runs: use `subimage-mcp:investigate-container`.
@@ -32,7 +32,7 @@ Answers why a package exists on an image and whether "installed" means "reachabl
 
 ## Prerequisites
 
-- Authenticated SubImage MCP server with vulnerability and container image scan data.
+- Authenticated Subimage MCP server with vulnerability and container image scan data.
 - Local source repo access is optional, but use it when available to check manifests, lockfiles, Dockerfiles, and build scripts.
 - All Cypher follows `subimage-mcp:build-cypher-query` discipline: validate labels/properties with `subimageGetNodesSchema` or `searchModelQueries` before trusting a template, then run bounded read-only queries with `subimageRunCypher`.
 

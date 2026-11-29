@@ -1,6 +1,6 @@
 ---
 name: identify-iac-repositories
-description: Identify and rank CodeRepository nodes that manage Infrastructure as Code (Terraform, OpenTofu, Pulumi, CloudFormation, CDK, Bicep, Helm, Kustomize, GitOps) in the SubImage graph. Use when the user asks to "find our IaC repos", "which repositories manage infrastructure", "where is our Terraform", "rank infrastructure repositories", or wants an IaC repository inventory built from graph evidence.
+description: Identify and rank CodeRepository nodes that manage Infrastructure as Code (Terraform, OpenTofu, Pulumi, CloudFormation, CDK, Bicep, Helm, Kustomize, GitOps) in the Subimage graph. Use when the user asks to "find our IaC repos", "which repositories manage infrastructure", "where is our Terraform", "rank infrastructure repositories", or wants an IaC repository inventory built from graph evidence.
 ---
 
 # Identify IaC repositories
@@ -9,7 +9,7 @@ description: Identify and rank CodeRepository nodes that manage Infrastructure a
 
 Returns a concise, ranked list of `CodeRepository` candidates that likely manage
 infrastructure, grouped by confidence, with one short line of evidence each. It
-reads only what is already in the SubImage graph: it does not open files, and it
+reads only what is already in the Subimage graph: it does not open files, and it
 uses `subimageListModules` to decide which searches are even worth running.
 
 Internal categories (keep them separate; never conflate one for another):
@@ -27,7 +27,7 @@ Never describe a deployment or build repository as IaC without additional eviden
 ✅ The user wants those repositories ranked by how confident the evidence is.
 ✅ The user asks where their Terraform / Helm / Pulumi / CloudFormation lives.
 
-❌ The user wants to know which providers to *connect* to SubImage, or what is
+❌ The user wants to know which providers to *connect* to Subimage, or what is
    missing from their setup. That is `subimage-mcp:improve-subimage-coverage`; this
    skill inventories repos that are already ingested, it does not audit coverage.
 ❌ The user wants a full audit or a coverage/compliance report. This returns a
@@ -35,8 +35,8 @@ Never describe a deployment or build repository as IaC without additional eviden
 
 ## Prerequisites
 
-- Runs against the SubImage MCP server. Call `subimageReadMe` once per session
-  before any other SubImage tool.
+- Runs against the Subimage MCP server. Call `subimageReadMe` once per session
+  before any other Subimage tool.
 - Tools used: `subimageReadMe`, `subimageListModules`, `subimageRunCypher`, and
   (for label/relationship validation) `subimageListModuleSchemaNodes` /
   `subimageGetNodesSchema`.
@@ -66,7 +66,7 @@ Never describe a deployment or build repository as IaC without additional eviden
 
 Call `subimageListModules()` before running any search. Build a set
 `enabled_modules` from the rows where the module is actually enabled (configured and
-connected, not merely listed). The values are SubImage module slugs (`aws`, `gcp`,
+connected, not merely listed). The values are Subimage module slugs (`aws`, `gcp`,
 `github`, `gitlab`, `kubernetes`, `spacelift`, `circleci`, `semgrep`, ...).
 
 This is the canonical source for what is queryable. Do not try to reconstruct
