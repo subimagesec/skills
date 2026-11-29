@@ -410,7 +410,8 @@ After the role exists, the user must add the accounts to the AWS module:
 1. Open SubImage → **Modules → Add → aws** (or edit if already present).
 2. Set `aws_account_ids` to a comma-separated list of every account ID that has the role deployed (include the management account if you ran the standalone stack there).
 3. Optional: set `aws_resource_functions` to a subset (e.g. `s3,iam,ssm`) for faster targeted scans. Leave empty for all collectors.
-4. Save. Hit **Run Sync** to trigger immediately, or wait for the hourly schedule.
+4. Leave `aws_regions` empty so Subimage syncs every region enabled in each account. Set it only when the user confirms that a service control policy denies every other region in every scanned account, then select `aws_regions_enforced_by_scp`. Regional resources in a region left out are never synced, so anything an attacker launches there stays invisible.
+5. Save. Hit **Run Sync** to trigger immediately, or wait for the hourly schedule.
 
 ## Verification
 
