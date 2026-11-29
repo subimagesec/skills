@@ -1,6 +1,6 @@
 ---
 name: investigate-public-exposure
-description: Determine why a SubImage asset, domain, bucket, CDN distribution, load balancer, Kubernetes workload, serverless function, database, public IP, or cloud storage resource is publicly reachable. Use when the user asks "why is this public", "what exposes this asset", "is this exposed by CloudFront/S3", "is this exposed by a load balancer, security group, API gateway, ingress, Cloud Run, ECS, or EKS", or "explain the public exposure cause".
+description: Determine why a Subimage asset, domain, bucket, CDN distribution, load balancer, Kubernetes workload, serverless function, database, public IP, or cloud storage resource is publicly reachable. Use when the user asks "why is this public", "what exposes this asset", "is this exposed by CloudFront/S3", "is this exposed by a load balancer, security group, API gateway, ingress, Cloud Run, ECS, or EKS", or "explain the public exposure cause".
 ---
 
 # Investigate public exposure
@@ -39,7 +39,7 @@ Ask for a missing value only when needed:
 
 ## Operating rules
 
-- Call `subimageReadMe` once per session before using SubImage MCP tools.
+- Call `subimageReadMe` once per session before using Subimage MCP tools.
 - Call `subimageListModules` early. Report a coverage limitation if a relevant module is disabled, its newest run failed or degraded, it has no `last_successful_sync_completed_at` (it never succeeded, or the server does not report the field, so its freshness is unknown), or that completion is older than the module's sync cadence. A sync in progress is not a limitation when a successful run exists: the graph keeps serving that run.
 - Use `subimage-mcp:build-cypher-query` discipline. Schema-validate labels, properties, and relationship examples with `subimageGetNodesSchema` and `searchModelQueries` before trusting a template.
 - Use `references/cypher-templates.md` only as a routing index, then load just the relevant provider or query-family file. Treat templates as probes, not proof, until adjusted to the live schema.

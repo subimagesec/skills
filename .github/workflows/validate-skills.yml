@@ -10,6 +10,6 @@ jobs:
           python-version: "3.13"
       # Hash-pinned lockfile; regenerate on bump with:
       #   uv pip compile --generate-hashes (input: pydantic-ai-skills==<ver>)
-      # Keep <ver> in lockstep with the version SubImage embeds (subimage-backend uv.lock).
+      # Keep <ver> in lockstep with the version Subimage embeds (subimage-backend uv.lock).
       - run: pip install --require-hashes -r scripts/requirements.txt
       - run: python scripts/validate_skills.py

@@ -1,7 +1,7 @@
 {
 	"name": "subimage",
 	"interface": {
-		"displayName": "SubImage Skills"
+		"displayName": "Subimage Skills"
 	},
 	"plugins": [
 		{

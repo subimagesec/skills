@@ -1,13 +1,13 @@
 ---
 name: connect-kubernetes-outpost
-description: Deploy the SubImage Outpost so SubImage can reach private APIs (private Kubernetes clusters, on-prem Jamf, internal CrowdStrike, etc.) via an outbound Tailscale tunnel. Use when the user asks to "deploy SubImage Outpost", "connect a private Kubernetes cluster to SubImage", "scan an internal API with SubImage", "where do I get the outpost registration key", or works in a Helm/Terraform/Docker repo and needs SubImage to reach something not on the public internet. Covers Helm and Docker paths.
+description: Deploy the Subimage Outpost so Subimage can reach private APIs (private Kubernetes clusters, on-prem Jamf, internal CrowdStrike, etc.) via an outbound Tailscale tunnel. Use when the user asks to "deploy Subimage Outpost", "connect a private Kubernetes cluster to Subimage", "scan an internal API with Subimage", "where do I get the outpost registration key", or works in a Helm/Terraform/Docker repo and needs Subimage to reach something not on the public internet. Covers Helm and Docker paths.
 ---
 
-# Connect a SubImage Outpost (private API access)
+# Connect a Subimage Outpost (private API access)
 
 ## What this does
 
-Deploys a lightweight container in the customer's private network that establishes an outbound Tailscale tunnel back to SubImage and proxies sync traffic to an internal HTTPS endpoint. SubImage modules that support outpost connectivity then route through this tunnel instead of the public internet.
+Deploys a lightweight container in the customer's private network that establishes an outbound Tailscale tunnel back to Subimage and proxies sync traffic to an internal HTTPS endpoint. Subimage modules that support outpost connectivity then route through this tunnel instead of the public internet.
 
 ## When to use
 
@@ -24,20 +24,20 @@ Outpost-eligible modules: `bigfix`, `crowdstrike`, `jamf`, `kandji`, `kubernetes
 
 Do this first. Everything else is deployment mechanics; without the key there is nothing to deploy.
 
-1. Open **Settings → Outposts** at `/settings/outposts` on the tenant's SubImage URL. Deployments are single-tenant, so for most customers that is `https://<slug>.subimage.io/settings/outposts` (e.g. `https://acme.subimage.io/settings/outposts`).
+1. Open **Settings → Outposts** at `/settings/outposts` on the tenant's Subimage URL. Deployments are single-tenant, so for most customers that is `https://<slug>.subimage.io/settings/outposts` (e.g. `https://acme.subimage.io/settings/outposts`).
 2. In the **Outpost registration key** field, click **Reveal**, then copy the value.
-3. The key starts with `tskey-client-`. It is a Tailscale OAuth client secret that SubImage provisions for the tenant; the user never signs up for Tailscale.
+3. The key starts with `tskey-client-`. It is a Tailscale OAuth client secret that Subimage provisions for the tenant; the user never signs up for Tailscale.
 
 Facts that shape the rest of this flow:
 
 - **Admin role required to reveal.** Operators can see the outpost list but the Reveal button is disabled for them, with the required role shown as the hint. If the user is not an admin, have an admin copy the key.
 - **The key is not show-once.** It can be revealed again at any time from the same page, so there is no "I lost it, please reissue" path.
-- **One key per tenant and environment.** Every outpost in the tenant registers with the same key; only the hostname differs. Do not ask SubImage for a per-outpost key.
-- **Ask SubImage on Slack only if the page itself fails**, i.e. the key field shows an error or the deployment has no key configured. That is a provisioning gap on SubImage's side, not something the user can fix.
+- **One key per tenant and environment.** Every outpost in the tenant registers with the same key; only the hostname differs. Do not ask Subimage for a per-outpost key.
+- **Ask Subimage on Slack only if the page itself fails**, i.e. the key field shows an error or the deployment has no key configured. That is a provisioning gap on Subimage's side, not something the user can fix.
 
 If the key is missing from the conversation, ask for it explicitly before generating any command:
 
-> "Can an admin open Settings → Outposts (`/settings/outposts` on your SubImage URL, e.g. `https://acme.subimage.io/settings/outposts`), click Reveal on the Outpost registration key, and paste it here? It starts with `tskey-client-`."
+> "Can an admin open Settings → Outposts (`/settings/outposts` on your Subimage URL, e.g. `https://acme.subimage.io/settings/outposts`), click Reveal on the Outpost registration key, and paste it here? It starts with `tskey-client-`."
 
 ## Step 2: Collect the remaining inputs
 
@@ -45,13 +45,13 @@ If the key is missing from the conversation, ask for it explicitly before genera
 
 | Value | Where to find it | If missing, ask |
 |---|---|---|
-| `<TENANT_ID>` | SubImage tenant slug, i.e. the subdomain of the SubImage URL (`acme` in `https://acme.subimage.io`). Also shown at **Settings → Modules**. | "What is your SubImage tenant ID (the slug, e.g. `acme`)? It is the subdomain of your SubImage URL." |
+| `<TENANT_ID>` | Subimage tenant slug, i.e. the subdomain of the Subimage URL (`acme` in `https://acme.subimage.io`). Also shown at **Settings → Modules**. | "What is your Subimage tenant ID (the slug, e.g. `acme`)? It is the subdomain of your Subimage URL." |
 | `<NAME>` | Optional. Unique name for this outpost; only matters if you deploy several. Default: `subimage`. | "Is this the only outpost for this tenant, or should I assign a unique `NAME` (e.g. `eks-prod`, `it`)?" |
 | `<PROXY_TARGET>` | Internal HTTPS URL the outpost will proxy to (e.g. `https://kubernetes.default.svc` for in-cluster, or `https://jamf.corp.example.com`). | "What internal URL should this outpost proxy traffic to?" |
 | `<VERIFY_TLS>` | `true` for valid public certs, `false` for self-signed. See the TLS gotcha before answering. | "Does the target endpoint use a publicly-signed TLS cert? If yes, `VERIFY_TLS=true`. If self-signed, `false`." |
 | Deployment platform | Helm (Kubernetes) or Docker (ECS/EC2/Cloud Run). | "Will you deploy on Kubernetes (Helm chart) or as a standalone container (Docker)?" |
 
-The Tailscale hostname is derived as `<TENANT_ID>-<NAME>-outpost`. You will paste this hostname into the SubImage module config in Step 5.
+The Tailscale hostname is derived as `<TENANT_ID>-<NAME>-outpost`. You will paste this hostname into the Subimage module config in Step 5.
 
 ## Gotchas
 
@@ -60,11 +60,11 @@ Read these before generating any commands; they correct the most common wrong as
 - **The Helm auth key lives at `outpost.authKey.value`, not `outpost.authKey`.** A bare string there makes the chart fail to render with `can't evaluate field secret in type interface {}`. The nested form is the only one the chart accepts.
 - **`?ephemeral=true` is appended by the chart only when the chart creates the secret** (`authKey.secret.create: true`, the default). On the Docker path, and on the Helm path with a pre-existing secret (`secret.create: false`), you must include `?ephemeral=true` yourself. Without it the node registers once and refuses to reconnect after the first restart.
 - **All outposts for the same tenant and environment share the same registration key and Tailscale tag.** Only the hostname (`<TENANT_ID>-<NAME>-outpost`) differs.
-- **`ENVIRONMENT` is a SubImage-internal value, not the customer's environment.** It defaults to `prod` and feeds only the Tailscale tag `tag:<TENANT_ID>-<ENVIRONMENT>-outpost`. Leave it alone unless SubImage says otherwise; setting it to `staging` because the cluster is a staging cluster breaks discovery.
+- **`ENVIRONMENT` is a Subimage-internal value, not the customer's environment.** It defaults to `prod` and feeds only the Tailscale tag `tag:<TENANT_ID>-<ENVIRONMENT>-outpost`. Leave it alone unless Subimage says otherwise; setting it to `staging` because the cluster is a staging cluster breaks discovery.
 - **The outpost only opens an OUTBOUND WireGuard connection.** No inbound firewall changes are needed. If the security team asks "what ports do we open", the answer is "none". Do not invent ingress rules.
 - **TLS verification defaults differ between the two paths.** The container image defaults `VERIFY_TLS` to `false`; the Helm chart defaults `verifyTls` to `true`. Always set it explicitly. For the in-cluster Kubernetes API, prefer keeping `verifyTls: true`: the outpost auto-detects the serviceaccount CA at `/var/run/secrets/kubernetes.io/serviceaccount/ca.crt` and verifies properly. Reach for `false` only when the target really self-signs and no CA bundle is available.
 - **The Helm chart grants cluster-wide `list` on Secrets by default** (`rbac.secrets: true`), and `list` returns Secret values, not just names. If the outpost does not need Secret contents, set `rbac: {secrets: false}` in the values file before installing. Decide this with the customer rather than shipping the default silently.
-- **Hostname mismatch is the silent failure mode.** The value entered in the SubImage module config must equal `<TENANT_ID>-<NAME>-outpost` exactly. A typo produces no log error; the sync just fails to connect.
+- **Hostname mismatch is the silent failure mode.** The value entered in the Subimage module config must equal `<TENANT_ID>-<NAME>-outpost` exactly. A typo produces no log error; the sync just fails to connect.
 - **Do not pass secrets via `--set`.** Helm puts `--set` values in shell history. Use a values file (`-f values.yaml`) for the auth key. Same caveat for any Terraform variable holding it: mark it `sensitive = true`.
 - **Do not pass the placeholder strings.** `<TENANT_ID>`, `<TAILSCALE_AUTHKEY>`, `<PROXY_TARGET>` must be substituted. The container starts with literal angle-brackets in env vars and fails at the Tailscale handshake with an unhelpful "invalid auth" message.
 
@@ -153,7 +153,7 @@ Optional env vars:
 
 ## Step 4: Verify the outpost is up
 
-Start in the SubImage UI: **Settings → Outposts** (`/settings/outposts`) lists every registered outpost with its hostname, Online/Offline status, last-seen time, and outpost version (flagged when outdated). The **Logs** button streams that outpost's logs without cluster access, which is the fastest check and works even when the user cannot run `kubectl`.
+Start in the Subimage UI: **Settings → Outposts** (`/settings/outposts`) lists every registered outpost with its hostname, Online/Offline status, last-seen time, and outpost version (flagged when outdated). The **Logs** button streams that outpost's logs without cluster access, which is the fastest check and works even when the user cannot run `kubectl`.
 
 Expect the hostname `<TENANT_ID>-<NAME>-outpost` to appear as Online within a minute or two of install.
 
@@ -178,11 +178,11 @@ docker logs subimage-outpost --tail 50
 
 A healthy startup logs, in order: `Connected to Tailscale`, `Starting proxy server on port ...`, `Exposing proxy via Tailscale serve...`, and finally `Outpost is ready and serving`. Anything short of that last line means the outpost is not usable yet.
 
-## Step 5: Connect a SubImage module to the outpost
+## Step 5: Connect a Subimage module to the outpost
 
-Once the outpost is up, the actual scan still happens through whichever SubImage module needs to reach the private endpoint.
+Once the outpost is up, the actual scan still happens through whichever Subimage module needs to reach the private endpoint.
 
-1. SubImage UI → **Modules**.
+1. Subimage UI → **Modules**.
 2. Find the target module (outpost-eligible ones show a cell tower icon).
 3. **Config** → fill in the module's normal fields (URL, credentials, etc.).
 4. **Tailscale outpost hostname** field: enter `<TENANT_ID>-<NAME>-outpost` (or `<TENANT_ID>-subimage-outpost` if you used the default name).
@@ -245,7 +245,7 @@ Settings → Outposts flags an outdated outpost version next to the hostname, wh
 ## Security notes
 
 - The outpost only opens an **outbound** WireGuard connection to Tailscale. No inbound firewall changes are needed.
-- All traffic between SubImage and the outpost is encrypted via WireGuard.
+- All traffic between Subimage and the outpost is encrypted via WireGuard.
 - The registration key is a credential. Keep it out of shell history (use a values file, not `--set`) and mark any Terraform variable holding it `sensitive = true`.
 - The Helm chart's default RBAC includes cluster-wide `list` on Secrets, which exposes Secret values. Opt out with `rbac: {secrets: false}` when the outpost does not need them.
 - Outposts in the same tenant share a Tailscale tag but cannot reach each other: Tailscale ACLs block outpost-to-outpost traffic.
@@ -253,6 +253,6 @@ Settings → Outposts flags an outdated outpost version next to the hostname, wh
 ## References
 
 - Canonical doc: https://docs.subimage.io/docs/subimage_outpost
-- Outpost settings and registration key: `/settings/outposts` on the tenant's SubImage URL (`https://<slug>.subimage.io/settings/outposts`)
+- Outpost settings and registration key: `/settings/outposts` on the tenant's Subimage URL (`https://<slug>.subimage.io/settings/outposts`)
 - Outpost image: https://github.com/subimagesec/subimage-outpost
 - Helm chart: https://github.com/subimagesec/helm-charts

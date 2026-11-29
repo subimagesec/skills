@@ -1,6 +1,6 @@
 # subimage-mcp
 
-Operator workflows over the [SubImage](https://subimage.io) MCP server. Each skill orchestrates a multi-tool flow: findings triage, CVE deep dive, package origin, attack-path review, IAM / container / IP investigations, coverage audit, Cypher query authoring, custom rule authoring.
+Operator workflows over the [Subimage](https://subimage.io) MCP server. Each skill orchestrates a multi-tool flow: findings triage, CVE deep dive, package origin, attack-path review, IAM / container / IP investigations, coverage audit, Cypher query authoring, custom rule authoring.
 
 ## Install
 
@@ -18,7 +18,7 @@ codex plugin marketplace add subimagesec/skills
 codex
 ```
 
-Then run `/plugins`, select **SubImage Skills**, and install `subimage-mcp`.
+Then run `/plugins`, select **Subimage Skills**, and install `subimage-mcp`.
 
 ### Cursor
 
@@ -39,13 +39,13 @@ Open **Preferences** -> **Cursor Settings** -> **Rules, Skills, Subagents**, the
 | [`subimage-mcp:improve-subimage-coverage`](./skills/improve-subimage-coverage/SKILL.md) | Scan the current repo for providers, cross-reference with `subimageListModules`, then list rules with findings and surface the top actionable ones grouped by tag. |
 | [`subimage-mcp:inventory-via-cypher`](./skills/inventory-via-cypher/SKILL.md) | Answer a flat resource-inventory question (list, count, filter, sort, breakdown) with one Cypher query: on the resource type's ontology label for a generic category, covering every provider, or on the provider-native label when the user names a specific product such as RDS, EKS, or a security tool's findings (SentinelOne, GuardDuty). Products not covered by its tables require one schema lookup. |
 | [`subimage-mcp:signals-via-cypher`](./skills/signals-via-cypher/SKILL.md) | Answer a findings, compliance, vulnerability, package, or attack-path question with one Cypher query on the `:Signal` nodes that hold them, instead of the consolidated read tools. |
-| [`subimage-mcp:build-cypher-query`](./skills/build-cypher-query/SKILL.md) | Construct a verified Cypher query against the SubImage Neo4j graph by exploring the schema, reusing model queries, and validating with bounded probes. |
+| [`subimage-mcp:build-cypher-query`](./skills/build-cypher-query/SKILL.md) | Construct a verified Cypher query against the Subimage Neo4j graph by exploring the schema, reusing model queries, and validating with bounded probes. |
 | [`subimage-mcp:create-custom-rule`](./skills/create-custom-rule/SKILL.md) | Design a tenant-local custom Cypher rule from what its findings should drive, validate it against the live tenant graph, and save it with `subimageCreateCustomRule`, or fix and update an existing one with `subimageUpdateCustomRule`. |
 | [`subimage-mcp:identify-iac-repositories`](./skills/identify-iac-repositories/SKILL.md) | Identify and rank the repositories that manage Infrastructure as Code, gated on enabled modules, grouped by confidence, and saved to memory on confirmation. |
 
 ## MCP server
 
-This plugin ships the SubImage MCP server config (`https://app.subimage.io/mcp`, streamable HTTP), so installing it wires the server into your client automatically. On first use your browser opens for OAuth; only users added to your SubImage tenant on the Team settings page can authenticate. No token is stored in the plugin. See [connect via MCP](https://docs.subimage.io/docs/agents/connect_via_mcp) for manual setup and machine-to-machine tokens.
+This plugin ships the Subimage MCP server config (`https://app.subimage.io/mcp`, streamable HTTP), so installing it wires the server into your client automatically. On first use your browser opens for OAuth; only users added to your Subimage tenant on the Team settings page can authenticate. No token is stored in the plugin. See [connect via MCP](https://docs.subimage.io/docs/agents/connect_via_mcp) for manual setup and machine-to-machine tokens.
 
 The `subimageReadMe` MCP tool injects the global tool-selection guide into the conversation on first call; these skills layer recipe-style multi-tool flows on top of it.
 

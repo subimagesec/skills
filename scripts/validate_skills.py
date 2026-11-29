@@ -1,9 +1,9 @@
-"""Validate every SKILL.md with the same loader SubImage uses at runtime.
+"""Validate every SKILL.md with the same loader Subimage uses at runtime.
 
 A naive yaml.safe_load only catches syntax; the real loader also enforces the
 required name/description fields and structure, i.e. the whole class of errors
-that makes SubImage fail at import. Keep pydantic-ai-skills pinned in lockstep
-with the version SubImage embeds (see .github/workflows/validate-skills.yml).
+that makes Subimage fail at import. Keep pydantic-ai-skills pinned in lockstep
+with the version Subimage embeds (see .github/workflows/validate-skills.yml).
 """
 
 import sys

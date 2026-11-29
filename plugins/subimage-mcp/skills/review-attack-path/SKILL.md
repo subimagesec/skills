@@ -1,13 +1,13 @@
 ---
 name: review-attack-path
-description: 'Walk a SubImage attack path step by step, identify the most sensitive impacted assets, propose the fastest remediation, hunt for credible n+1 extensions the engine has not yet modeled, and optionally simulate what-if scenarios. Use when the user asks to "review this attack path", "explain this attack path", "what would happen if X is compromised", "what attack paths involve <asset>", "find lateral movement opportunities from <asset>", "assess the blast radius of <asset>", or pivots from `subimage-mcp:investigate-cve`. Three entry modes: by path id, by asset id, or n+1 extension hunt.'
+description: 'Walk a Subimage attack path step by step, identify the most sensitive impacted assets, propose the fastest remediation, hunt for credible n+1 extensions the engine has not yet modeled, and optionally simulate what-if scenarios. Use when the user asks to "review this attack path", "explain this attack path", "what would happen if X is compromised", "what attack paths involve <asset>", "find lateral movement opportunities from <asset>", "assess the blast radius of <asset>", or pivots from `subimage-mcp:investigate-cve`. Three entry modes: by path id, by asset id, or n+1 extension hunt.'
 ---
 
 # Review an attack path
 
 ## What this does
 
-Three modes against the SubImage attack-path engine and the underlying Neo4j graph:
+Three modes against the Subimage attack-path engine and the underlying Neo4j graph:
 
 1. **Walk a known path** in plain English, surface the most sensitive terminal asset, and propose the fastest fix.
 2. **Pivot from an asset** to find which paths it sits on and review the worst.
@@ -17,7 +17,7 @@ Optional what-if simulation overlays any of the above.
 
 ## When to use
 
-✅ User has an attack path id from the SubImage UI or a list response.
+✅ User has an attack path id from the Subimage UI or a list response.
 ✅ User has an asset and wants to know if it is on any path.
 ✅ User wants to extend an existing path: "find lateral movement from here", "assess blast radius of <asset>", "what could come next".
 ✅ User wants a what-if: "if attacker compromises X, what happens?".
@@ -36,8 +36,8 @@ Pick one entry mode and collect the matching values. **If anything is missing, a
 
 | Entry mode | Required value | If missing, ask |
 |---|---|---|
-| Walk a known path | `<ATTACK_PATH_ID>` | "What is the attack path id? You can find it in the URL when viewing a path in SubImage, or list the active paths with Cypher and pick one (see Mode A)." |
-| Pivot from an asset | `<ASSET_ID>` (resource ARN or fully-qualified id) | "What is the asset id? Resource ARN for AWS, fully-qualified id for GCP/Azure, or the SubImage detail-page URL works." |
+| Walk a known path | `<ATTACK_PATH_ID>` | "What is the attack path id? You can find it in the URL when viewing a path in Subimage, or list the active paths with Cypher and pick one (see Mode A)." |
+| Pivot from an asset | `<ASSET_ID>` (resource ARN or fully-qualified id) | "What is the asset id? Resource ARN for AWS, fully-qualified id for GCP/Azure, or the Subimage detail-page URL works." |
 | n+1 extension hunt | a starting `<ATTACK_PATH_ID>` *or* an `<ASSET_ID>` already known to be a terminal node of interest | "Where should I start the n+1 hunt: from a specific path's terminal node, or from an asset I should treat as compromised?" |
 
 For a what-if scenario, also collect:
@@ -214,7 +214,7 @@ N. The chain ends at [[entity:<Label>:<id>|<short>]] which gives them <impact>.
 
 ## What to do next
 - Mitigate: <action>; owner: <team or `unknown`>
-- Re-run after the change: SubImage refreshes paths on the next sync.
+- Re-run after the change: Subimage refreshes paths on the next sync.
 ```
 
 When a key pivot rests on a condition that can appear elsewhere, such as a role that trusts a public principal, and no rule in `subimageListRules` covers it, end with a one-line offer to watch for it with a custom rule (skill: `subimage-mcp:create-custom-rule`). The rule flags the condition wherever it appears, whether or not it completes a path. Say what one finding would be, and build it only if the user accepts.

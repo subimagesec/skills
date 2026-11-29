@@ -1,13 +1,13 @@
 ---
 name: inventory-via-cypher
-description: Answer flat resource-inventory questions - list, count, filter, sort, or paginate ONE resource type - by mapping the requested type to its Neo4j ontology label, or to the provider-native label when the user names a specific product, then running a single Cypher query. Use when the user asks "list", "how many", "show me all", "which of our <resource type>", or names a product such as "our RDS instances", "our EKS clusters", or "our GitHub repositories", across any cloud, SaaS, or VCS provider. Also use when the user asks for the findings or alerts a named security tool reported, such as "our SentinelOne findings", "GuardDuty alerts" or "Semgrep findings". An identity provider, cloud provider or SaaS app is not a security tool, so "Okta findings" means SubImage findings about Okta resources and belongs to signals-via-cypher.
+description: Answer flat resource-inventory questions - list, count, filter, sort, or paginate ONE resource type - by mapping the requested type to its Neo4j ontology label, or to the provider-native label when the user names a specific product, then running a single Cypher query. Use when the user asks "list", "how many", "show me all", "which of our <resource type>", or names a product such as "our RDS instances", "our EKS clusters", or "our GitHub repositories", across any cloud, SaaS, or VCS provider. Also use when the user asks for the findings or alerts a named security tool reported, such as "our SentinelOne findings", "GuardDuty alerts" or "Semgrep findings". An identity provider, cloud provider or SaaS app is not a security tool, so "Okta findings" means Subimage findings about Okta resources and belongs to signals-via-cypher.
 ---
 
 # Inventory via Cypher
 
 ## What this does
 
-Answers a flat resource-inventory question with one Cypher query. SubImage
+Answers a flat resource-inventory question with one Cypher query. Subimage
 normalizes every provider's resources onto a small set of ontology labels, so
 "list our databases" is one `MATCH` on `:Database`, whatever mix of RDS, Cloud
 SQL and Azure SQL sits underneath. When the user names one product rather than a
@@ -47,14 +47,14 @@ Do NOT load it for:
 
 - relationships, reachability, access, blast radius, root cause, privilege
   chains, or anything spanning two resource types (use `build-cypher-query`);
-- CVEs, packages, fixability, SubImage findings, or attack paths: those are
+- CVEs, packages, fixability, Subimage findings, or attack paths: those are
   `:Signal` nodes with their own shapes (use `signals-via-cypher`). The
   exception is a named security tool's own findings ("SentinelOne findings",
   "GuardDuty alerts"): those are the tool's native nodes, so they stay here as a
   named product. A security tool is a scanner, EDR or detection service that
   reports findings itself, even when it is delivered as SaaS. Naming an
   identity provider, cloud provider or ordinary SaaS app alone is not enough:
-  "Okta findings" or "AWS findings" mean SubImage findings about those
+  "Okta findings" or "AWS findings" mean Subimage findings about those
   resources, so they go to `signals-via-cypher`;
 - issues and action items (`subimageListIssues`);
 - which compliance rules and frameworks exist or are enabled

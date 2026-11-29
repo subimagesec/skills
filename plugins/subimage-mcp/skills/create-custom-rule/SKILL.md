@@ -1,9 +1,9 @@
 ---
 name: create-custom-rule
-description: Design, validate, and save a tenant-local SubImage custom Cypher rule, or fix and update an existing one, with `subimageCreateCustomRule` and `subimageUpdateCustomRule`. Use when the user asks to "create a rule", "write a Cypher rule for X", "add a custom finding", "edit my custom rule", "fix my failing rule", "track this as a rule", or wants an investigation's result watched from now on.
+description: Design, validate, and save a tenant-local Subimage custom Cypher rule, or fix and update an existing one, with `subimageCreateCustomRule` and `subimageUpdateCustomRule`. Use when the user asks to "create a rule", "write a Cypher rule for X", "add a custom finding", "edit my custom rule", "fix my failing rule", "track this as a rule", or wants an investigation's result watched from now on.
 ---
 
-# Create or update a SubImage custom rule
+# Create or update a Subimage custom rule
 
 Turn what the user wants to act on into a rule whose findings land where that action happens. The skill ends when the rule is saved, or the user declines it, and the user knows what the next findings build will produce.
 
@@ -135,11 +135,11 @@ Before an update changes a fact's identity, or the columns of a fact with no `id
 
 Call `subimageCreateCustomRule` or `subimageUpdateCustomRule` with `{"rule": <body>}`. The tool runs the draft the way the findings build will, against the graph as it is now, and refuses it when a query would fail. On a refusal, fix the body per **Refusals** and call again.
 
-In SubImage chat, a draft that passes waits on an approval card. Tell the user it is ready for their approval, and stop. Other MCP clients write immediately.
+In Subimage chat, a draft that passes waits on an approval card. Tell the user it is ready for their approval, and stop. Other MCP clients write immediately.
 
 ### Step 6: Hand off
 
-Report the rule id, what one finding means in a sentence ("one finding per container with a critical CVE"), the row count from Step 3, and that findings appear on the next findings build. Point to the rule's page in SubImage for the user to check later.
+Report the rule id, what one finding means in a sentence ("one finding per container with a critical CVE"), the row count from Step 3, and that findings appear on the next findings build. Point to the rule's page in Subimage for the user to check later.
 
 After fixing a failing rule, the successful save is the evidence: it ran the same detection the build runs. The rule shows `ERROR` until the next build, so say that rather than checking it again.
 
@@ -162,7 +162,7 @@ Codes inside `custom_rule_test_failed`:
 | `duplicate_signal_id`      | Two rows share an identity but differ elsewhere. Add the differing column to `identity_fields`, or collapse the rows with `DISTINCT` or `collect()`. Decide by the grain from Step 1.                                              |
 | `memory_limit_exceeded`    | Filter before aggregating and bound variable-length paths.                                                                                                                                                                         |
 
-Any other code is on SubImage's side. Tell the user to contact support.
+Any other code is on Subimage's side. Tell the user to contact support.
 
 A query that times out in `subimageRunCypher` can still be saved, since the findings build has no time limit. Narrow it if you can.
 
@@ -233,6 +233,6 @@ An active finding can lack its `AFFECTS` edge, so attach the asset with `OPTIONA
 
 ## References
 
-- Custom rules in SubImage: https://docs.subimage.io/docs/custom_rules
-- SubImage MCP setup: https://docs.subimage.io/docs/agents/connect_via_mcp
+- Custom rules in Subimage: https://docs.subimage.io/docs/custom_rules
+- Subimage MCP setup: https://docs.subimage.io/docs/agents/connect_via_mcp
 - Schema discovery and Cypher authoring: [`build-cypher-query`](../build-cypher-query/SKILL.md)

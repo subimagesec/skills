@@ -1,6 +1,6 @@
 ---
 name: investigate-ip
-description: Resolve who owns an IP address or domain across all cloud resource types in SubImage (EC2, EIP, ENI, Route53/DNS, CloudFront, ELB, GCP, Azure), trace the DNS resolution chain, and - for public IPs - add external attribution (ASN, geo, VPN/proxy/Tor) via Spur. Use when the user asks "who owns this IP", "is this IP ours", "what does this domain resolve to", "trace this IP/domain", or hands off an IP/domain from a log or alert.
+description: Resolve who owns an IP address or domain across all cloud resource types in Subimage (EC2, EIP, ENI, Route53/DNS, CloudFront, ELB, GCP, Azure), trace the DNS resolution chain, and - for public IPs - add external attribution (ASN, geo, VPN/proxy/Tor) via Spur. Use when the user asks "who owns this IP", "is this IP ours", "what does this domain resolve to", "trace this IP/domain", or hands off an IP/domain from a log or alert.
 ---
 
 # Investigate an IP or domain
@@ -9,7 +9,7 @@ description: Resolve who owns an IP address or domain across all cloud resource 
 
 Given an IP address or a domain name, answers two questions:
 
-1. **Is it ours, and where?** Resolves ownership across every cloud resource type in the SubImage graph (compute, network interfaces, elastic IPs, DNS records, CDN, load balancers, GCP, Azure), and traces the DNS resolution chain (`domain → CNAME → A → IP → resource`).
+1. **Is it ours, and where?** Resolves ownership across every cloud resource type in the Subimage graph (compute, network interfaces, elastic IPs, DNS records, CDN, load balancers, GCP, Azure), and traces the DNS resolution chain (`domain → CNAME → A → IP → resource`).
 2. **What is it on the internet?** For a public IP, enriches with `subimageEnrichIp` (Spur): owning ASN/org, geolocation, and whether it is a datacenter, VPN, proxy, Tor exit, or residential proxy.
 
 The graph is authoritative for internal ownership; `subimageEnrichIp` adds the external attribution you need to judge whether inbound/outbound traffic is suspicious.

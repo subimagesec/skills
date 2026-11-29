@@ -1,13 +1,13 @@
 ---
 name: investigate-iam
-description: 'Audit IAM privilege in SubImage end-to-end: enumerate admin-equivalent identities, map assume-role and cross-account trust chains, and resolve PermissionSet effective permissions. Use when the user asks "who has admin access", "show privilege escalation paths", "audit IAM permissions", "what can assume this role", "find cross-account trust", or scopes the question to a specific AWS account or role.'
+description: 'Audit IAM privilege in Subimage end-to-end: enumerate admin-equivalent identities, map assume-role and cross-account trust chains, and resolve PermissionSet effective permissions. Use when the user asks "who has admin access", "show privilege escalation paths", "audit IAM permissions", "what can assume this role", "find cross-account trust", or scopes the question to a specific AWS account or role.'
 ---
 
 # Investigate IAM privilege
 
 ## What this does
 
-Produces a structured IAM privilege report for an AWS environment by querying the SubImage graph. Collapses the typical multi-turn pattern (admin policy lookup → trust chain → SSO/PermissionSet mapping) into one investigation: who is effectively admin, how trust flows between roles and accounts, and what each Identity Center PermissionSet actually grants.
+Produces a structured IAM privilege report for an AWS environment by querying the Subimage graph. Collapses the typical multi-turn pattern (admin policy lookup → trust chain → SSO/PermissionSet mapping) into one investigation: who is effectively admin, how trust flows between roles and accounts, and what each Identity Center PermissionSet actually grants.
 
 ## When to use
 

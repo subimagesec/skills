@@ -1,9 +1,9 @@
 {
 	"name": "subimage-setup",
-	"version": "0.2.1",
-	"description": "Onboard cloud and SaaS data sources into SubImage from your IaC or CLI environment (AWS, GCP, Azure, GitHub, Kubernetes outpost). Terraform / CloudFormation / Helm / aws-cli / gcloud / az / gh paths.",
+	"version": "0.2.2",
+	"description": "Onboard cloud and SaaS data sources into Subimage from your IaC or CLI environment (AWS, GCP, Azure, GitHub, Kubernetes outpost). Terraform / CloudFormation / Helm / aws-cli / gcloud / az / gh paths.",
 	"author": {
-		"name": "SubImage",
+		"name": "Subimage",
 		"email": "support@subimage.io",
 		"url": "https://subimage.io"
 	},
@@ -12,10 +12,10 @@
 	"license": "MIT",
 	"keywords": ["subimage", "cnapp", "iac", "terraform", "aws", "gcp", "azure", "github", "kubernetes"],
 	"interface": {
-		"displayName": "SubImage Setup",
-		"shortDescription": "Onboard cloud and SaaS data sources into SubImage.",
-		"longDescription": "Generate Terraform, CloudFormation, Helm, and CLI setup paths for connecting AWS, GCP, Azure, GitHub, Kubernetes, and custom context to SubImage.",
-		"developerName": "SubImage",
+		"displayName": "Subimage Setup",
+		"shortDescription": "Onboard cloud and SaaS data sources into Subimage.",
+		"longDescription": "Generate Terraform, CloudFormation, Helm, and CLI setup paths for connecting AWS, GCP, Azure, GitHub, Kubernetes, and custom context to Subimage.",
+		"developerName": "Subimage",
 		"category": "Security",
 		"capabilities": ["Interactive", "Write"],
 		"websiteURL": "https://subimage.io",
@@ -25,7 +25,7 @@
 		"logo": "./assets/logo.svg",
 		"composerIcon": "./assets/logo.svg",
 		"defaultPrompt": [
-			"Connect AWS to SubImage.",
+			"Connect AWS to Subimage.",
 			"Set up GitHub ingestion.",
 			"Deploy the Kubernetes outpost."
 		]

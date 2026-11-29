@@ -1,18 +1,18 @@
 ---
 name: connect-aws
-description: 'Wire one or more AWS accounts into SubImage by deploying the SubImageScanRole IAM role. Use when the user asks to "connect AWS to SubImage", "add an AWS account", "deploy SubImageScanRole", "set up AWS scanning", "wire an org into SubImage", or works in a Terraform/CloudFormation repo and wants SubImage to start collecting AWS data. Covers three deployment paths: CloudFormation StackSet (org-wide), Terraform, and manual aws-cli for one-off accounts.'
+description: 'Wire one or more AWS accounts into Subimage by deploying the SubImageScanRole IAM role. Use when the user asks to "connect AWS to Subimage", "add an AWS account", "deploy SubImageScanRole", "set up AWS scanning", "wire an org into Subimage", or works in a Terraform/CloudFormation repo and wants Subimage to start collecting AWS data. Covers three deployment paths: CloudFormation StackSet (org-wide), Terraform, and manual aws-cli for one-off accounts.'
 ---
 
-# Connect AWS to SubImage
+# Connect AWS to Subimage
 
 ## What this does
 
-Deploys a read-only IAM role named `SubImageScanRole` in one or more AWS accounts so SubImage can assume it and inventory the account. Walks the user through three paths and asks for the values it needs before running anything.
+Deploys a read-only IAM role named `SubImageScanRole` in one or more AWS accounts so Subimage can assume it and inventory the account. Walks the user through three paths and asks for the values it needs before running anything.
 
 ## When to use
 
-✅ User wants to onboard an AWS account, an Organization, or the management account into SubImage.
-✅ User asks for the IAM role definition, StackSet template, or Terraform for SubImage scanning.
+✅ User wants to onboard an AWS account, an Organization, or the management account into Subimage.
+✅ User asks for the IAM role definition, StackSet template, or Terraform for Subimage scanning.
 ✅ User is in their IaC repo and wants to commit the setup as code.
 
 ❌ User wants to scan EKS clusters but already has the AWS module connected: use `subimage-setup:connect-kubernetes-outpost` (and the EKS RBAC steps reachable from there) instead.
@@ -24,12 +24,12 @@ Before generating any commands or HCL, collect these values. **If any are missin
 
 | Value | Where to find it | If missing, ask |
 |---|---|---|
-| `<TENANT_ACCOUNT_ID>` | The AWS account number SubImage runs under for this tenant. Visible at **Settings → Modules → AWS** in the SubImage UI, in the principal ARN line. | "What is your SubImage tenant AWS account ID? You can find it in Settings → Modules → AWS, in the principal ARN. Format: 12 digits." |
-| `<TENANT_ID>` | The customer's SubImage tenant slug (e.g. `acme`). Same screen as above. | "What is your SubImage tenant ID (the slug, e.g. `acme`)? It is part of the principal ARN at Settings → Modules → AWS." |
-| `<AWS_ACCOUNT_IDS>` | The AWS account(s) to onboard. | "Which AWS account IDs should SubImage scan? Comma-separated list of 12-digit IDs." |
+| `<TENANT_ACCOUNT_ID>` | The AWS account number Subimage runs under for this tenant. Visible at **Settings → Modules → AWS** in the Subimage UI, in the principal ARN line. | "What is your Subimage tenant AWS account ID? You can find it in Settings → Modules → AWS, in the principal ARN. Format: 12 digits." |
+| `<TENANT_ID>` | The customer's Subimage tenant slug (e.g. `acme`). Same screen as above. | "What is your Subimage tenant ID (the slug, e.g. `acme`)? It is part of the principal ARN at Settings → Modules → AWS." |
+| `<AWS_ACCOUNT_IDS>` | The AWS account(s) to onboard. | "Which AWS account IDs should Subimage scan? Comma-separated list of 12-digit IDs." |
 | Path choice | A, B, or C below. | "Which deployment path do you want? **A** CloudFormation StackSet (recommended for AWS Organizations), **B** Terraform (recommended for an IaC repo), or **C** manual `aws-cli` (one-off accounts)." |
 
-The SubImage principal ARN that the trust policy must allow is:
+The Subimage principal ARN that the trust policy must allow is:
 
 ```
 arn:aws:iam::<TENANT_ACCOUNT_ID>:role/<TENANT_ID>-subimage-readonly
@@ -50,7 +50,7 @@ Read these before generating any commands; they correct the most common wrong as
 
 - **Service-managed StackSets skip the management account.** Targeting the org root is not enough. Deploy a standalone stack on the management account separately if you want it scanned.
 - **`SecurityAudit` is broad but not complete.** It covers `eks:DescribeCluster`, `eks:ListAccessEntries`, `eks:DescribeAccessEntry`, and the Identity Center list and describe calls. The inline policies add only actions it omits, such as `eks:ListIdentityProviderConfigs`, `eks:DescribeIdentityProviderConfig`, and `sso:GetPermissionSet`. Do not duplicate `SecurityAudit` actions or widen the SSO policy to `sso:*` wildcards; both make the policy harder to audit.
-- **Public SSM parameter reads need an explicit permission.** `SecurityAudit` does not include `ssm:GetParametersByPath`. Scope `AllowPublicSSMParameterRead` to the accountless `/aws/service/...` public parameter hierarchy so SubImage can ingest its default Bottlerocket and EKS optimized AMI recommendation paths.
+- **Public SSM parameter reads need an explicit permission.** `SecurityAudit` does not include `ssm:GetParametersByPath`. Scope `AllowPublicSSMParameterRead` to the accountless `/aws/service/...` public parameter hierarchy so Subimage can ingest its default Bottlerocket and EKS optimized AMI recommendation paths.
 - **Principal ARN format is non-obvious.** It is `arn:aws:iam::<TENANT_ACCOUNT_ID>:role/<TENANT_ID>-subimage-readonly`. The role name is `<TENANT_ID>-subimage-readonly`, NOT `subimage-readonly` or `<tenant>-readonly`. Copying the wrong form means the trust policy passes `terraform plan` but every sync fails with `AccessDenied`.
 - **Service-managed StackSets need org-level prerequisites.** AWS Organizations must be set up with all-features enabled and trusted access for CloudFormation StackSets. If `create-stack-set --permission-model SERVICE_MANAGED` fails with "trusted access is not enabled", run `aws organizations enable-aws-service-access --service-principal=stacksets.cloudformation.amazonaws.com` first.
 - **IAM is global; pick one StackSet region.** The role gets created once per account regardless of how many regions you target. Use `us-east-1` and stop. Multi-region targeting on an IAM-only stack just multiplies the work.
@@ -403,18 +403,18 @@ aws iam list-role-policies --role-name SubImageScanRole
 
 `delete-role-policy` returns `NoSuchEntity` if the policy is already gone. The listing should show exactly `AllowEKSIdentityRead`, `AllowECRRead`, `AllowPublicSSMParameterRead`, `AllowSSOGlobalActions`, `AllowGlueInspectorRead`, `AllowSESRead`, and `AllowCodeBuildBuildRead`. If the role is managed by CloudFormation or Terraform, update it through Path A or B instead; both remove renamed policies automatically, and deleting a policy those tools own by hand causes drift.
 
-## Register the accounts in SubImage
+## Register the accounts in Subimage
 
 After the role exists, the user must add the accounts to the AWS module:
 
-1. Open SubImage → **Modules → Add → aws** (or edit if already present).
+1. Open Subimage → **Modules → Add → aws** (or edit if already present).
 2. Set `aws_account_ids` to a comma-separated list of every account ID that has the role deployed (include the management account if you ran the standalone stack there).
 3. Optional: set `aws_resource_functions` to a subset (e.g. `s3,iam,ssm`) for faster targeted scans. Leave empty for all collectors.
 4. Save. Hit **Run Sync** to trigger immediately, or wait for the hourly schedule.
 
 ## Verification
 
-Run from a host that has SubImage's tenant credentials, or call the MCP tool from a connected client:
+Run from a host that has Subimage's tenant credentials, or call the MCP tool from a connected client:
 
 ```bash
 aws sts assume-role \
@@ -432,7 +432,7 @@ Look for `aws` with `status: synced` and a recent `lastSyncEndedAt`.
 
 ## Troubleshooting
 
-- **`AccessDenied` on `sts:AssumeRole`**: trust policy does not list the SubImage principal ARN, or you copied a placeholder literal. Re-run path A/B/C with the substituted `<TENANT_ACCOUNT_ID>` / `<TENANT_ID>`.
+- **`AccessDenied` on `sts:AssumeRole`**: trust policy does not list the Subimage principal ARN, or you copied a placeholder literal. Re-run path A/B/C with the substituted `<TENANT_ACCOUNT_ID>` / `<TENANT_ID>`.
 - **`AccessDenied` on a service action**: managed policy missing or inline policy missing. Confirm `SecurityAudit` is attached and the inline policies above are present.
 - **`AccessDenied` on `ssm:GetParametersByPath`**: add or update `AllowPublicSSMParameterRead`. If the AWS module uses public parameter prefixes outside `/aws/service/...`, scope the policy to those exact accountless parameter ARNs too.
 - **Management account missing from scans, StackSet otherwise healthy**: expected. Service-managed StackSets skip the management account; deploy the standalone stack there.

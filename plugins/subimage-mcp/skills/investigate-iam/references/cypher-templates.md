@@ -1,6 +1,6 @@
 # Cypher templates: IAM privilege audit
 
-Starting-point queries for `investigate-iam`. They assume the AWS IAM / STS / Identity Center labels that SubImage's graph (Cartography-derived) commonly uses. **Schema-validate before trusting**: run `subimageGetNodesSchema(node_names=["AWSUser","AWSRole","AWSPolicy","AWSPolicyStatement","AWSGroup","AWSPermissionSet","AWSPrincipal","AWSAccount","OktaUser","OktaGroup"])` (and `searchModelQueries` for these labels) and adjust label/relationship/property names to whatever the live schema reports. Every query is `LIMIT`-bounded; keep it that way.
+Starting-point queries for `investigate-iam`. They assume the AWS IAM / STS / Identity Center labels that Subimage's graph (Cartography-derived) commonly uses. **Schema-validate before trusting**: run `subimageGetNodesSchema(node_names=["AWSUser","AWSRole","AWSPolicy","AWSPolicyStatement","AWSGroup","AWSPermissionSet","AWSPrincipal","AWSAccount","OktaUser","OktaGroup"])` (and `searchModelQueries` for these labels) and adjust label/relationship/property names to whatever the live schema reports. Every query is `LIMIT`-bounded; keep it that way.
 
 Admin-equivalence throughout = the named `AdministratorAccess` policy **OR** a statement whose action includes `*` and whose resource is `*` or null.
 

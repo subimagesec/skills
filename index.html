@@ -3,11 +3,46 @@
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<title>SubImage Skills</title>
+		<title>Subimage Skills</title>
 		<meta
 			name="description"
-			content="Agent skills marketplace for SubImage: setup recipes for IaC repos and operator workflows over the SubImage MCP server."
+			content="Agent skills marketplace for Subimage: setup recipes for IaC repos and operator workflows over the Subimage MCP server."
 		/>
+		<link rel="canonical" href="https://skills.subimage.io/" />
+		<link rel="icon" href="/favicon.ico" sizes="48x48" />
+		<link rel="icon" type="image/png" href="/assets/favicon-96x96.png" sizes="96x96" />
+		<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+		<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+		<meta name="application-name" content="Subimage Skills" />
+		<meta property="og:site_name" content="Subimage" />
+		<meta property="og:type" content="website" />
+		<meta property="og:url" content="https://skills.subimage.io/" />
+		<meta property="og:title" content="Subimage Skills" />
+		<meta
+			property="og:description"
+			content="Agent skills for Subimage. The same skills work in Claude Code, Codex, Cursor, and other Agent Skills clients."
+		/>
+		<meta property="og:image" content="https://skills.subimage.io/assets/og-image.png" />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+		<meta property="og:image:alt" content="Subimage: See what’s exposed. Trace what it can reach." />
+		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:image" content="https://skills.subimage.io/assets/og-image.png" />
+		<script type="application/ld+json">
+			{
+				"@context": "https://schema.org",
+				"@type": "WebSite",
+				"name": "Subimage Skills",
+				"alternateName": "Subimage",
+				"url": "https://skills.subimage.io/",
+				"publisher": {
+					"@type": "Organization",
+					"name": "Subimage",
+					"url": "https://subimage.io/",
+					"logo": "https://skills.subimage.io/assets/apple-touch-icon.png"
+				}
+			}
+		</script>
 		<style>
 			:root {
 				color-scheme: light dark;
@@ -31,6 +66,17 @@
 				font-size: 1.75rem;
 				font-weight: 600;
 				margin: 0 0 0.5rem;
+			}
+			h1.brand {
+				display: flex;
+				align-items: center;
+				gap: 0.4rem;
+				font-weight: 500;
+				margin-bottom: 1rem;
+			}
+			h1.brand .logo {
+				height: 2.1rem;
+				aspect-ratio: 258 / 55;
 			}
 			p.lede {
 				margin: 0 0 1.5rem;
@@ -110,9 +156,57 @@
 	</head>
 	<body>
 		<main>
-			<h1>SubImage Skills</h1>
+			<h1 class="brand">
+				<svg class="logo" role="img" aria-label="Subimage" xmlns="http://www.w3.org/2000/svg" viewBox="64 54 258 55" fill="currentColor">
+					<path
+						d="M186.44,74.55c-2.21-1.75-4.75-2.63-7.63-2.63-3.06.07-5.62.94-7.69,2.63-.13.13-.2.18-.23.18s-.05-.13-.05-.38v-10.21h-4.5v32.51h4.5v-2.43c0-.25.13-.29.38-.09,2.07,1.69,4.59,2.54,7.6,2.54,3.44,0,6.37-1.19,8.77-3.6,2.39-2.41,3.6-5.33,3.6-8.77,0-1.01-.16-2-.47-3.01-.63-2.75-2.05-5-4.27-6.75ZM184.39,89.87c-1.55,1.53-3.4,2.3-5.62,2.3s-4.1-.77-5.67-2.3c-1.57-1.53-2.34-3.38-2.34-5.58s.77-4.1,2.34-5.72,3.46-2.43,5.67-2.43,4.09.81,5.62,2.43c1.55,1.64,2.3,3.53,2.3,5.72s-.77,4.05-2.3,5.58Z"
+					/>
+					<path
+						d="M158.48,71.84v14.92c0,.49-.04.97-.13,1.46-.09.49-.27,1.04-.59,1.69-.32.65-.86,1.17-1.64,1.57-.77.4-1.71.59-2.83.59-3.42,0-5.13-1.78-5.13-5.33v-14.9h-4.66v14.92c0,.54.04,1.12.13,1.76.09.65.34,1.46.74,2.47s.92,1.91,1.57,2.7c.65.81,1.62,1.49,2.9,2.07,1.3.58,2.75.86,4.41.88,1.76.04,3.2-.22,4.28-.76,1.44-.72,2.41-1.33,2.9-1.87.67-.76,1.26-1.69,1.78-2.84.54-1.26.85-3.01.9-5.24.02-.65.07-1.22.11-1.71l-.07-12.38h-4.66Z"
+					/>
+					<path
+						d="M138.56,80.71c-.81-.68-1.8-1.3-2.95-1.82-1.17-.52-2.25-.9-3.24-1.12-1.01-.22-2.03-.43-3.1-.61-2.25-.25-3.8-.74-4.64-1.46-.85-.65-1.21-1.51-1.08-2.57,0-.31.07-.7.23-1.17.14-.49.45-.94.88-1.37s1.06-.81,1.87-1.12c.81-.31,1.75-.47,2.77-.47s1.98.14,2.9.47c.92.32,1.64.72,2.16,1.22.52.5.95.99,1.26,1.46.31.47.54.92.65,1.31l4.68-1.31c-.07-.56-.27-1.19-.61-1.87-.34-.68-.85-1.39-1.49-2.11-.65-.72-1.44-1.39-2.34-2.02-.9-.63-2-1.15-3.28-1.55-1.28-.41-2.61-.61-3.98-.61-1.57,0-2.99.23-4.27.7-1.28.47-2.29,1.04-3.04,1.69-.74.67-1.4,1.42-1.96,2.3-.56.86-.92,1.66-1.08,2.34-.16.68-.23,1.37-.23,2.05,0,1.12.13,2.09.38,2.9.25.81.56,1.51.94,2.11s.9,1.08,1.55,1.49c.65.4,1.26.74,1.82,1.03.58.29,1.26.52,2.07.7s1.46.32,1.96.41c.5.09,1.12.2,1.87.32,2.12.2,3.85.76,5.2,1.69,1.35.94,2.02,2.03,2.02,3.47s-.61,2.56-1.82,3.33c-1.21.77-3.01,1.17-5.38,1.17-1.12,0-2.14-.16-3.04-.47-.9-.31-1.64-.7-2.2-1.17-.56-.47-1.01-1.03-1.35-1.64s-.56-1.19-.65-1.73c-.09-.54-.14-1.03-.14-1.46h-4.97c-.05.81.04,1.69.29,2.63.25.94.67,1.94,1.22,3.01.56,1.06,1.3,2.03,2.16,2.86.86.85,2.09,1.55,3.65,2.07,1.55.52,3.28.79,5.15.79s3.56-.23,5.06-.7c1.49-.47,2.66-1.04,3.51-1.73.85-.68,1.55-1.46,2.11-2.34.56-.86.94-1.67,1.12-2.43.18-.76.23-1.48.18-2.16,0-1.42-.25-2.72-.79-3.83-.54-1.12-1.21-2.03-2.02-2.72Z"
+					/>
+					<path
+						d="M289.53,74.95l-.18-.29c-.5-.63-1.42-1.22-2.77-1.78-1.35-.56-2.95-.85-4.82-.85-3.26,0-6.14,1.1-8.68,3.24-2.54,2.14-3.8,5.24-3.8,9.04s1.31,6.82,3.98,9.04c2.65,2.21,5.47,3.33,8.48,3.33,3.31,0,5.85-.88,7.6-2.63l.18-.18v.47c0,1.31-.18,2.61-.56,3.89-.38,1.3-1.19,2.52-2.43,3.71-1.26,1.19-2.84,1.78-4.79,1.78-4,.05-6.57-1.6-7.69-4.97l-4.41,1.12c.63,2.25,1.91,4.19,3.89,5.85,1.98,1.66,4.72,2.48,8.21,2.48,1.87,0,3.56-.34,5.06-1.03s2.66-1.53,3.51-2.52c.85-1.01,1.57-2.16,2.16-3.47.59-1.31,1.01-2.56,1.22-3.71.22-1.15.32-2.27.32-3.33v-21.74h-4.48v2.56ZM287.17,89.87c-1.57,1.53-3.44,2.3-5.62,2.3s-4.05-.77-5.62-2.3c-1.57-1.53-2.34-3.38-2.34-5.53s.79-4.01,2.34-5.62c1.55-1.6,3.44-2.39,5.62-2.39s4.05.81,5.62,2.39c1.57,1.58,2.34,3.46,2.34,5.62s-.77,4-2.34,5.53Z"
+					/>
+					<rect x="195.05" y="73" width="4.88" height="23.68" />
+					<path
+						d="M308.77,92.32c-2.95,0-5.53-1.6-6.93-3.98l14.94-3.96,4.32-1.15c-.13-1.48-.52-2.92-1.15-4.25-2-4.18-6.25-7.06-11.18-7.06-6.82,0-12.37,5.54-12.37,12.37,0,.38.02.74.05,1.1.13,1.44.5,2.81,1.08,4.07,1.94,4.25,6.25,7.2,11.23,7.2,5.67,0,10.46-3.82,11.92-9.02l-4.21-1.13c-.95,3.37-4.05,5.81-7.7,5.81ZM308.77,76.28c2.92,0,5.47,1.55,6.86,3.87l-14.87,4.07c.05-4.39,3.62-7.94,8.01-7.94Z"
+					/>
+					<path
+						d="M229.57,72.03c-1.69,0-3.13.27-4.36.88s-2,1.06-2.3,1.37c-.32.32-.58.59-.76.85l-.65-.85c-.38-.49-1.22-.99-2.57-1.49-1.22-.5-2.66-.76-4.36-.76-2.81,0-5.15.9-6.98,2.72-1.85,1.82-2.77,4.09-2.77,6.84v15.08l4.81-.02v-15.55c0-.38.07-.83.23-1.31.16-.49.4-.99.7-1.49.31-.5.79-.94,1.49-1.31.7-.38,1.55-.56,2.54-.56.94,0,1.76.18,2.48.56.72.38,1.24.79,1.55,1.22.31.43.58.94.79,1.49.22.58.34,1.03.38,1.37l.05.52v15.08h4.68v-15.08c0-.18.04-.4.05-.65s.13-.67.32-1.22c.2-.56.45-1.06.76-1.49.31-.45.81-.85,1.49-1.22.68-.38,1.49-.56,2.43-.56s1.75.18,2.43.56c.68.38,1.19.79,1.49,1.26.32.47.58.99.76,1.55.18.56.29,1.01.32,1.31l.05.47v15.08h4.68v-15.08c0-3.06-.88-5.42-2.63-7.07-1.76-1.66-4.12-2.48-7.13-2.48Z"
+					/>
+					<path
+						d="M262,72.21v2.27c0,.13-.04.14-.09.09-1.69-1.69-4.28-2.54-7.78-2.54-3.06,0-5.87,1.08-8.42,3.24-2.56,2.14-3.83,5.24-3.83,9.04s1.3,6.82,3.89,9.04c2.59,2.21,5.38,3.33,8.39,3.33,3.24,0,5.83-.9,7.78-2.72l.09-.09v2.81h4.59l-.02-24.46h-4.59ZM259.77,89.87c-1.57,1.53-3.44,2.3-5.62,2.3s-4.05-.77-5.62-2.3c-1.57-1.53-2.34-3.38-2.34-5.53s.79-4.01,2.34-5.62c1.55-1.6,3.44-2.39,5.62-2.39s4.05.81,5.62,2.39c1.57,1.58,2.34,3.46,2.34,5.62s-.77,4-2.34,5.53Z"
+					/>
+					<path
+						d="M74.83,88.16c-.45-.22-.98.08-1.02.59-.03.4-.04.81-.04,1.22,0,.89.07,1.76.2,2.62.09.58.79.82,1.21.41l2.62-2.62c.38-.38.21-1.02-.3-1.18-.92-.28-1.8-.62-2.65-1.04Z"
+					/>
+					<path
+						d="M82.64,89.97c-.37,0-.73-.01-1.09-.04-.2-.01-.4.06-.55.2l-5.76,5.76c-.2.2-.27.5-.16.77.57,1.4,1.31,2.7,2.2,3.9.26.35.77.39,1.08.08l10.31-10.31c.53-.53-.01-1.4-.73-1.17-1.67.53-3.46.81-5.3.81Z"
+					/>
+					<path
+						d="M100.72,78.28l1.44-1.44c.31-.31.26-.82-.09-1.08-.31-.23-.62-.45-.95-.66-.42-.28-.99-.04-1.09.46-.13.68-.3,1.35-.5,2-.22.71.64,1.26,1.17.73Z"
+					/>
+					<path
+						d="M103.89,78.09l-24.28,24.28c-.32.32-.26.85.11,1.1l3.54,2.31c.28.18.65.14.89-.09l23.05-23.05c.24-.24.28-.61.09-.89l-2.31-3.55c-.25-.38-.78-.43-1.1-.11Z"
+					/>
+					<path
+						d="M109.23,89.97c0-1.5-.19-2.95-.54-4.34-.13-.53-.8-.71-1.19-.32l-20.66,20.66c-.39.39-.21,1.06.32,1.19,1.39.35,2.85.54,4.35.54,0,0,.01,0,.02,0,.95,0,1.85-.4,2.52-1.07l14.12-14.12c.67-.67,1.07-1.58,1.07-2.52,0,0,0-.01,0-.02Z"
+					/>
+					<path
+						d="M105.84,97.8l-6.51,6.51c-.59.59.14,1.52.86,1.12,2.83-1.59,5.17-3.94,6.77-6.77.41-.72-.53-1.44-1.12-.86Z"
+					/>
+					<path
+						d="M91.5,72.24c2.41,0,4.7.48,6.79,1.35.97.41,2.08-.27,2.08-1.33,0,0,0-.02,0-.02,0-9.73-7.83-17.63-17.54-17.73-9.67-.1-17.75,7.74-17.92,17.41-.11,5.91,2.68,11.18,7.04,14.47.87.66,2.11.22,2.38-.84,1.97-7.65,8.91-13.31,17.17-13.31Z"
+					/>
+					<rect x="194.73" y="64.74" width="5.52" height="5.52" rx="1.5" ry="1.5" />
+				</svg>
+				<span>Skills</span>
+			</h1>
 			<p class="lede">
-				Agent skills marketplace for <a href="https://subimage.io">SubImage</a>, the
+				Agent skills marketplace for <a href="https://subimage.io">Subimage</a>, the
 				cloud-native security platform. The same skills work in Claude Code, Codex,
 				Cursor, and other Agent Skills clients.
 			</p>
@@ -136,8 +230,8 @@ https://github.com/subimagesec/skills</code></pre>
 			<div class="plugin-block">
 				<h3 id="subimage-setup">subimage-setup</h3>
 				<p>
-					Onboarding recipes for SubImage data sources from your IaC or CLI
-					environment. No SubImage tenant connection required to generate the IaC
+					Onboarding recipes for Subimage data sources from your IaC or CLI
+					environment. No Subimage tenant connection required to generate the IaC
 					code.
 				</p>
 				<ul>
@@ -174,7 +268,7 @@ https://github.com/subimagesec/skills</code></pre>
 							><code>connect-kubernetes-outpost</code></a
 						>
 						<span class="desc"
-							>Deploy the SubImage Outpost (Helm or Docker) so SubImage can reach
+							>Deploy the Subimage Outpost (Helm or Docker) so Subimage can reach
 							private APIs.</span
 						>
 					</li>
@@ -183,7 +277,7 @@ https://github.com/subimagesec/skills</code></pre>
 							><code>connect-github</code></a
 						>
 						<span class="desc"
-							>Install the SubImage GitHub App, or wire a PAT for GitHub
+							>Install the Subimage GitHub App, or wire a PAT for GitHub
 							Enterprise Server.</span
 						>
 					</li>
@@ -203,7 +297,7 @@ https://github.com/subimagesec/skills</code></pre>
 			<div class="plugin-block">
 				<h3 id="subimage-mcp">subimage-mcp</h3>
 				<p>
-					Operator workflows over the SubImage MCP server. See the
+					Operator workflows over the Subimage MCP server. See the
 					<a href="https://docs.subimage.io/docs/agents/connect_via_mcp"
 						>MCP setup docs</a
 					>.
@@ -320,7 +414,7 @@ https://github.com/subimagesec/skills</code></pre>
 							><code>build-cypher-query</code></a
 						>
 						<span class="desc"
-							>Construct a verified Cypher query against the SubImage Neo4j
+							>Construct a verified Cypher query against the Subimage Neo4j
 							graph by exploring the schema and validating with bounded probes.</span
 						>
 					</li>

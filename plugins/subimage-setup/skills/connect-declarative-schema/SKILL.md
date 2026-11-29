@@ -1,21 +1,21 @@
 ---
 name: connect-declarative-schema
-description: Bring custom context (service catalogs, owner/team mappings, business criticality, CMDB) into the SubImage graph via the Declarative Schema module. Use when the user asks to "add a service catalog to SubImage", "import a CMDB", "wire team ownership into SubImage", "set up declarative schema", or has a list of services/apps/owners they want joined against existing AWS/GCP/Azure/Identity nodes. Walks data formatting (JSONL), YAML schema authoring, and the S3 or GCS plumbing.
+description: Bring custom context (service catalogs, owner/team mappings, business criticality, CMDB) into the Subimage graph via the Declarative Schema module. Use when the user asks to "add a service catalog to Subimage", "import a CMDB", "wire team ownership into Subimage", "set up declarative schema", or has a list of services/apps/owners they want joined against existing AWS/GCP/Azure/Identity nodes. Walks data formatting (JSONL), YAML schema authoring, and the S3 or GCS plumbing.
 ---
 
-# Connect a Declarative Schema source to SubImage
+# Connect a Declarative Schema source to Subimage
 
 ## What this does
 
-Loads custom nodes and relationships into SubImage's Neo4j graph from JSONL files on S3 or GCS, described by a YAML schema. SubImage automatically wires every loaded node under a per-schema `DeclarativeSchemaRoot` via `RESOURCE` edges so cleanup and re-syncs are safe. This skill covers three steps:
+Loads custom nodes and relationships into Subimage's Neo4j graph from JSONL files on S3 or GCS, described by a YAML schema. Subimage automatically wires every loaded node under a per-schema `DeclarativeSchemaRoot` via `RESOURCE` edges so cleanup and re-syncs are safe. This skill covers three steps:
 
 1. Shape the source data as JSONL (one record per line, `id` required).
 2. Author the YAML schema (node labels, properties, relationships).
-3. Set up the plumbing (S3 cross-account role **or** GCS bucket access via the existing GCP module) and register the schema entry in the SubImage UI.
+3. Set up the plumbing (S3 cross-account role **or** GCS bucket access via the existing GCP module) and register the schema entry in the Subimage UI.
 
 ## When to use
 
-✅ User has a service/app catalog, owner mapping, or CMDB they want joined against existing SubImage nodes (`AWSAccount`, `AWSUser`, `AWSEC2Instance`, etc.).
+✅ User has a service/app catalog, owner mapping, or CMDB they want joined against existing Subimage nodes (`AWSAccount`, `AWSUser`, `AWSEC2Instance`, etc.).
 ✅ User wants to attach business criticality or team metadata to existing cloud resources.
 ✅ User already runs the GCP module and wants to drop data on GCS, or owns an AWS account they can deploy IAM in.
 
@@ -29,14 +29,14 @@ Before generating any files, collect these. **If any are missing, ask the user e
 
 | Value | Where to find it | If missing, ask |
 |---|---|---|
-| Storage provider | S3 or GCS. | "Will the schema and data files live on S3 or GCS? GCS reuses your existing SubImage GCP module credentials, no extra IAM. S3 needs a cross-account IAM role deployed in the bucket-owning account." |
+| Storage provider | S3 or GCS. | "Will the schema and data files live on S3 or GCS? GCS reuses your existing Subimage GCP module credentials, no extra IAM. S3 needs a cross-account IAM role deployed in the bucket-owning account." |
 | `<BUCKET_NAME>` | Bucket that holds `schema.yaml` and the JSONL data. | "Which bucket should hold the schema and data files?" |
 | `<SCHEMA_ID>` | Unique id for this schema entry in the module config. Lowercase letters, numbers, hyphens, underscores. | "Pick a short identifier for this schema entry (e.g. `service_catalog`, `team_ownership`). Lowercase, hyphens or underscores only. Must be unique across schema entries in this module." |
-| `<TENANT_ACCOUNT_ID>` (S3 only) | SubImage tenant AWS account ID. **Settings → Modules → AWS** in the SubImage UI. | "What is your SubImage tenant AWS account ID? Same value as for the AWS module setup, in the principal ARN at Settings → Modules → AWS. Format: 12 digits." |
-| `<TENANT_ID>` (S3 only) | SubImage tenant slug (e.g. `acme`). | "What is your SubImage tenant ID (the slug, e.g. `acme`)?" |
+| `<TENANT_ACCOUNT_ID>` (S3 only) | Subimage tenant AWS account ID. **Settings → Modules → AWS** in the Subimage UI. | "What is your Subimage tenant AWS account ID? Same value as for the AWS module setup, in the principal ARN at Settings → Modules → AWS. Format: 12 digits." |
+| `<TENANT_ID>` (S3 only) | Subimage tenant slug (e.g. `acme`). | "What is your Subimage tenant ID (the slug, e.g. `acme`)?" |
 | `<BUCKET_ACCOUNT_ID>` (S3 only) | 12-digit AWS account ID that owns the bucket; where `SubImageDeclarativeSchemaRole` will be deployed. | "Which AWS account owns the bucket? `SubImageDeclarativeSchemaRole` will be deployed there." |
 | Node types | What real-world things become graph nodes (services, teams, apps, owners, ...). | "Which entities do you want as nodes? List each one with the fields you have on it." |
-| Joins | Which existing SubImage labels these nodes should connect to and via which property. | "Which existing SubImage labels should each new node type connect to (e.g. `AWSAccount.id`, `AWSUser.email`), and via which field on your records?" |
+| Joins | Which existing Subimage labels these nodes should connect to and via which property. | "Which existing Subimage labels should each new node type connect to (e.g. `AWSAccount.id`, `AWSUser.email`), and via which field on your records?" |
 
 GCS path has no AWS inputs, it inherits the GCP module's service account credentials.
 
@@ -48,12 +48,12 @@ Read these before generating any files; they correct the most common wrong assum
 - **`data_path` and `schema_path` must share the same provider in one YAML file.** You can mix S3 and GCS across *different* schema entries in the same module config, but inside one YAML file every `data_path` must be on the same bucket protocol as the `schema_path`.
 - **Join fields don't need to be in `node_properties`.** A field used only to match a relationship target (e.g. `aws_account_id`) is fine in the JSONL without being declared as a stored property, unless you also want it on the node.
 - **`direction_inward` is mandatory and the semantics are easy to flip.** `direction_inward: false` means *this node points OUT to the target* (`(this)-[:REL]->(target)`); `true` means *the target points IN to this node* (`(this)<-[:REL]-(target)`). Pick from the existing label's perspective when modelling: a `Service` "runs in" an `AWSAccount` => `direction_inward: false` on `Service`.
-- **`SubImageDeclarativeSchemaRole` is a separate role from `SubImageScanRole`.** Different name, different external ID (`subimage-declarative-schema`), different policy. Do not graft the policy onto the AWS scan role: SubImage assumes a specific ARN derived from `aws_account_id` you put in the schema entry.
+- **`SubImageDeclarativeSchemaRole` is a separate role from `SubImageScanRole`.** Different name, different external ID (`subimage-declarative-schema`), different policy. Do not graft the policy onto the AWS scan role: Subimage assumes a specific ARN derived from `aws_account_id` you put in the schema entry.
 - **External ID is fixed.** `subimage-declarative-schema` is hardcoded; do not customise it. The trust policy must require it via `sts:ExternalId`.
 - **GCS path reuses the GCP module SA without rebinding.** If the GCP module is not yet connected, set that up first via `subimage-setup:connect-gcp`, then grant `roles/storage.objectViewer` to that SA on the bucket.
 - **Empty strings != null for optional relationship fields.** Use `null` (or omit the key) in JSONL records when a relationship target is unknown. An empty string creates a relationship to a node whose join field is `""`.
 - **Schema files are capped at 10 MB, data files at 30 GB.** Larger CMDB exports must be split across multiple JSONL files (one per node type already enforces some split).
-- **Do not redeclare an existing SubImage label.** Defining `node_label: AWSAccount` will not enrich AWS-module nodes; it creates a parallel `AWSAccount` namespace tied to the `DeclarativeSchemaRoot` and confuses downstream queries. Use a new label and connect it with a relationship instead.
+- **Do not redeclare an existing Subimage label.** Defining `node_label: AWSAccount` will not enrich AWS-module nodes; it creates a parallel `AWSAccount` namespace tied to the `DeclarativeSchemaRoot` and confuses downstream queries. Use a new label and connect it with a relationship instead.
 - **Do not pass the placeholder strings.** `<TENANT_ACCOUNT_ID>`, `<TENANT_ID>`, `<BUCKET_NAME>` must be substituted in CloudFormation/Terraform/CLI before applying. AWS will accept the literal angle-bracket form and the sync silently fails.
 
 ## Step 1: Shape the data (JSONL)
@@ -136,7 +136,7 @@ For mixed-provider tenants, split into multiple YAML files (one per provider) an
 
 ## Step 3a: Plumbing for S3
 
-SubImage derives the role ARN from `aws_account_id` you set in the module config:
+Subimage derives the role ARN from `aws_account_id` you set in the module config:
 
 ```
 arn:aws:iam::<BUCKET_ACCOUNT_ID>:role/SubImageDeclarativeSchemaRole
@@ -299,7 +299,7 @@ GCS path has no IAM role to deploy. It reuses the existing GCP module service ac
 
 Prerequisites:
 
-1. The SubImage GCP module is already connected (see `subimage-setup:connect-gcp`). If not, do that first.
+1. The Subimage GCP module is already connected (see `subimage-setup:connect-gcp`). If not, do that first.
 2. The GCP host project's SA email is `subimage-org-inventory@<HOST_PROJECT>.iam.gserviceaccount.com` (or whatever the user picked during GCP setup).
 
 Grant the SA read access on the bucket or the relevant prefix:
@@ -317,9 +317,9 @@ gcloud storage cp schema.yaml gs://<BUCKET_NAME>/schema.yaml
 gcloud storage cp services.jsonl gs://<BUCKET_NAME>/data/services.jsonl
 ```
 
-## Step 4: Register the schema entry in SubImage
+## Step 4: Register the schema entry in Subimage
 
-1. SubImage → **Modules → Add → declarative_schema** (or edit if already present).
+1. Subimage → **Modules → Add → declarative_schema** (or edit if already present).
 2. Add a schema entry:
    - `schema_path`: `s3://<BUCKET_NAME>/schema.yaml` or `gs://<BUCKET_NAME>/schema.yaml`.
    - `schema_id`: e.g. `service_catalog`. Must be unique within this module config.
@@ -363,7 +363,7 @@ Look for `declarative_schema` with `status: synced` and a recent `lastSyncEndedA
 ## Troubleshooting
 
 - **Sync fails with "validation error: missing `id`"**: a JSONL record has no `id` field, or `id` is not in `node_properties`. Fix the data or the schema.
-- **`AccessDenied` calling `sts:AssumeRole` (S3)**: the trust policy is missing the SubImage principal ARN, or `sts:ExternalId` is wrong. Re-deploy with the correct values.
+- **`AccessDenied` calling `sts:AssumeRole` (S3)**: the trust policy is missing the Subimage principal ARN, or `sts:ExternalId` is wrong. Re-deploy with the correct values.
 - **`AccessDenied` reading `schema.yaml` or `data/*.jsonl` (S3)**: the role policy resource list does not cover the object key you uploaded to. Either move the files to match, or widen the policy.
 - **GCS reads fail with `403`**: the GCP module SA does not have `roles/storage.objectViewer` on the bucket. Grant it.
 - **Relationship missing despite sync success**: the join field value in your JSONL does not match any target node's property. Confirm both sides exist with matching strings (case-sensitive).
