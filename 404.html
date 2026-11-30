@@ -44,6 +44,12 @@
 		</style>
 	</head>
 	<body>
+		<script>
+			// Skill pages moved from /plugins/subimage-mcp/ to /plugins/subimage/ in 0.3.0.
+			if (location.pathname.startsWith('/plugins/subimage-mcp/')) {
+				location.replace(location.pathname.replace('/plugins/subimage-mcp/', '/plugins/subimage/') + location.search + location.hash);
+			}
+		</script>
 		<main>
 			<h1>Not found</h1>
 			<p>This page does not exist on skills.subimage.io.</p>

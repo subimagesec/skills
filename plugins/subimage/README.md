@@ -11,7 +11,7 @@ claude plugin marketplace add subimagesec/skills
 claude plugin install subimage@subimage
 ```
 
-This plugin was called `subimage-mcp` before 0.3.0. The marketplace maps the old name to the new one, so Claude Code moves an existing `subimage-mcp` install to `subimage` after `claude plugin marketplace update subimage`. If the old install stays, switch by hand:
+This plugin was called `subimage-mcp` before 0.3.0. The marketplace maps the old name to the new one, so Claude Code moves an existing `subimage-mcp` install to `subimage` after `claude plugin marketplace update subimage`. If the old install stays, switch by hand. These commands use user scope; if you installed at project or local scope, pass that same `--scope` to both:
 
 ```bash
 claude plugin uninstall subimage-mcp@subimage
@@ -26,6 +26,14 @@ codex
 ```
 
 Then run `/plugins`, select **Subimage Skills**, and install `subimage`.
+
+If you installed it as `subimage-mcp` before 0.3.0, Codex keeps the old plugin enabled next to the new one. Refresh the marketplace, remove the old plugin, and add the new one:
+
+```bash
+codex plugin marketplace upgrade subimage
+codex plugin remove subimage-mcp@subimage
+codex plugin add subimage@subimage
+```
 
 ### Cursor
 
