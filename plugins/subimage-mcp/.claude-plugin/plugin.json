@@ -14,5 +14,6 @@
 	"icon": "./assets/icon.png",
 	"privacyPolicyUrl": "https://www.subimage.io/trust/privacy/",
 	"termsOfServiceUrl": "https://www.subimage.io/trust/terms/",
+	"supportUrl": "https://www.subimage.io/support",
 	"mcpServers": "./mcp/claude.json"
 }
