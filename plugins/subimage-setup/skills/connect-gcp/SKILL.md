@@ -109,14 +109,14 @@ locals {
 resource "google_iam_workload_identity_pool" "subimage" {
   project                   = var.subimage_host_project
   workload_identity_pool_id = local.pool_id
-  display_name              = "Subimage AWS"
+  display_name              = "SubImage AWS"
 }
 
 resource "google_iam_workload_identity_pool_provider" "subimage_aws" {
   project                            = var.subimage_host_project
   workload_identity_pool_id          = google_iam_workload_identity_pool.subimage.workload_identity_pool_id
   workload_identity_pool_provider_id = local.provider_id
-  display_name                       = "Subimage AWS"
+  display_name                       = "SubImage AWS"
 
   aws {
     account_id = var.subimage_tenant_account_id
@@ -213,7 +213,7 @@ gcloud services enable \
 gcloud iam workload-identity-pools create "$POOL_ID" \
   --project="$HOST_PROJECT" \
   --location=global \
-  --display-name="Subimage AWS"
+  --display-name="SubImage AWS"
 
 gcloud iam workload-identity-pools providers create-aws "$PROVIDER_ID" \
   --project="$HOST_PROJECT" \
@@ -305,7 +305,7 @@ HOST_PROJECT=<HOST_PROJECT>
 
 gcloud iam service-accounts create subimage-org-inventory \
   --project="$HOST_PROJECT" \
-  --display-name="Subimage org inventory"
+  --display-name="SubImage org inventory"
 
 SA_EMAIL="subimage-org-inventory@${HOST_PROJECT}.iam.gserviceaccount.com"
 

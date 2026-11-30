@@ -45,9 +45,10 @@ Open **Preferences** -> **Cursor Settings** -> **Rules, Skills, Subagents**, the
 
 ## What it runs and connects to
 
-- **One remote MCP server:** `https://app.subimage.io/mcp` over streamable HTTP, declared in [`mcp/claude.json`](./mcp/claude.json). The plugin has no hooks, bundled scripts, or other network endpoints.
+- **One remote MCP server:** `https://app.subimage.io/mcp` over streamable HTTP, declared in [`mcp/claude.json`](./mcp/claude.json). The plugin has no hooks or bundled scripts.
 - **Sign-in is OAuth in the browser.** The plugin stores no token and forwards no environment variables or local credentials to the server.
-- **Local reads are limited to the current repo.** `improve-subimage-coverage` reads Terraform, Kubernetes, and package manifests in the working directory to detect providers, and `investigate-package` searches its manifests and lockfiles. Neither reads home-directory CLI config or credentials. Every other skill works through the MCP server only.
+- **Local reads are limited to the current repo.** `improve-subimage-coverage` reads Terraform, Kubernetes, and package manifests in the working directory to detect providers, and `investigate-package` searches its manifests, lockfiles, and Dockerfiles. Neither reads home-directory CLI config or credentials.
+- **Other skills use the MCP server.** `investigate-cve` may also use the client's `WebSearch` and `WebFetch` tools for optional public-advisory enrichment (NVD, vendor advisories, exploit trackers).
 - Privacy policy: https://www.subimage.io/trust/privacy/
 
 ## MCP server

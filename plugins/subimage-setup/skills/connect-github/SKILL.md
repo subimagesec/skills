@@ -145,13 +145,17 @@ gh api /orgs/<GITHUB_ORG>/installations \
 For PAT, the user can check the token reaches the org before pasting it into Subimage. **The user runs these checks themselves; never ask for or handle the token.** On GitHub.com:
 
 ```bash
-GH_TOKEN=<your-token> gh api /user/memberships/orgs/<GITHUB_ORG> --jq '{state, role}'
+read -rs GH_TOKEN && export GH_TOKEN   # paste the token: not echoed, not saved in shell history
+gh api /user/memberships/orgs/<GITHUB_ORG> --jq '{state, role}'
+unset GH_TOKEN
 ```
 
 On Enterprise Server, `gh` reads the token from `GH_ENTERPRISE_TOKEN` and needs the host:
 
 ```bash
-GH_ENTERPRISE_TOKEN=<your-token> gh api --hostname <GHES_HOST> /user/memberships/orgs/<GITHUB_ORG> --jq '{state, role}'
+read -rs GH_ENTERPRISE_TOKEN && export GH_ENTERPRISE_TOKEN
+gh api --hostname <GHES_HOST> /user/memberships/orgs/<GITHUB_ORG> --jq '{state, role}'
+unset GH_ENTERPRISE_TOKEN
 ```
 
 Expect `state: active`. Public org data is readable by anyone, so check membership rather than `/orgs/<GITHUB_ORG>`. `role: admin` (org owner) is needed for the owner-only data above. This proves the token's user is in the org, not that the token has every permission above.

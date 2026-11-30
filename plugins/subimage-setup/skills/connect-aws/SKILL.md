@@ -15,7 +15,7 @@ Every command this skill runs, it runs in the user's own shell, under the AWS CL
 
 - Never open, print, or copy AWS credential files, access keys, or session tokens, and never ask the user to paste them.
 - Credentials stay on the user's machine. The skill sends nothing to Subimage. Subimage reaches the account later by assuming `SubImageScanRole` from its own AWS account, under the trust policy this skill creates.
-- Paths A and B produce a template or Terraform file that the user applies with their own tooling. Path C calls the AWS CLI directly, so it needs a session in the target account that can create IAM roles.
+- Path B produces a Terraform file that the user applies with their own tooling. Path A writes a CloudFormation template and then runs `aws cloudformation` commands, so it needs a session in the management account (or a delegated StackSet administrator) that can manage StackSets, plus one that can create IAM roles for the management-account stack. Path C runs `aws iam` commands, so it needs a session in the target account that can create IAM roles.
 
 ## When to use
 
@@ -72,7 +72,7 @@ Deploys the role into every existing and future account in the organization. Ser
 
    ```yaml
    AWSTemplateFormatVersion: '2010-09-09'
-   Description: IAM role used by Subimage to inventory this AWS account.
+   Description: IAM role used by SubImage to inventory this AWS account.
    Resources:
      SubImageScanRole:
        Type: AWS::IAM::Role
@@ -152,7 +152,7 @@ Deploys the role into every existing and future account in the organization. Ser
                    Resource: '*'
    Outputs:
      SubImageScanRoleArn:
-       Description: ARN of the created Subimage scanning IAM Role.
+       Description: ARN of the created SubImage scanning IAM Role.
        Value: !GetAtt SubImageScanRole.Arn
    ```
 
@@ -431,7 +431,7 @@ aws iam get-role \
   --output text
 ```
 
-The output must be `arn:aws:iam::<TENANT_ACCOUNT_ID>:role/<TENANT_ID>-subimage-readonly` with the real values, not the angle-bracket placeholders. Only that Subimage principal can assume the role, so the end-to-end check is a sync. In any MCP-connected AI client:
+The output must be `arn:aws:iam::<TENANT_ACCOUNT_ID>:role/<TENANT_ID>-subimage-readonly` with the real values, not the angle-bracket placeholders. The end-to-end check is a sync. In any MCP-connected AI client:
 
 ```
 subimageListModules()

@@ -38,8 +38,8 @@ Open **Preferences** -> **Cursor Settings** -> **Rules, Skills, Subagents**, the
 ## What it runs and connects to
 
 - **No MCP server, hooks, or bundled scripts.** The plugin is Markdown skills only.
-- **Commands run locally, under the user's own sign-in.** When the user approves, the agent runs the provider's own CLI (`aws`, `gcloud`, `az`, `gh`, `kubectl`, `helm`, `terraform`) in the user's shell. Those CLIs talk only to the provider's API. Most paths instead produce a Terraform, CloudFormation, or Helm file for the user to apply.
-- **Credentials stay with the user.** The skills never read credential files, tokens, or environment variables. Where a path creates a secret, such as an Azure client secret or a GCP key in the fallback path, the user runs that step and copies the value straight into Subimage.
+- **Commands run locally, under the user's own sign-in.** When the user approves, the agent runs the provider's own CLI (`aws`, `gcloud`, `az`, `gh`, `kubectl`, `helm`, `terraform`) in the user's shell. Those CLIs talk to the provider's API. The outpost path also pulls the Helm chart from `subimagesec.github.io` and the container image from `ghcr.io`. Most paths instead produce a Terraform, CloudFormation, or Helm file for the user to apply.
+- **Credentials stay with the user.** The skills never read credential files, tokens, or environment variables, and never ask for a secret in the chat. Where a path creates or needs a secret, such as an Azure client secret, a GCP key in the fallback path, a GitHub token, or the outpost registration key, the user runs that step or puts the value in place themselves.
 - **Nothing is sent to Subimage by the plugin.** The user enters the resulting identifiers (role ARN, client ID, project number) in the Subimage UI.
 
 ## Prerequisites

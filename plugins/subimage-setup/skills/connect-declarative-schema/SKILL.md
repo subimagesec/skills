@@ -148,7 +148,7 @@ with the fixed external ID `subimage-declarative-schema`. Pick one of CloudForma
 
 ```yaml
 AWSTemplateFormatVersion: '2010-09-09'
-Description: IAM Role for Subimage Declarative Schema bucket access.
+Description: IAM Role for SubImage Declarative Schema bucket access.
 
 Resources:
   SubImageDeclarativeSchemaRole:

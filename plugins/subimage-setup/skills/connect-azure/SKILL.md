@@ -203,17 +203,29 @@ Subimage supports one Secrets account per tenant. The managed secret field does 
 
 ## Verification
 
-Confirm the service principal holds `Reader` on every subscription. This is a read-only call under the user's own `az` session and needs no secret:
+Confirm the service principal holds `Reader` on every subscription. These are read-only calls under the user's own `az` session and need no secret. `--include-inherited` also shows a binding made on a Management Group above the subscription:
+
+```bash
+for SUB in <SUBSCRIPTION_ID_1> <SUBSCRIPTION_ID_2>; do
+  echo "== $SUB"
+  az role assignment list \
+    --assignee <APP_ID> \
+    --scope "/subscriptions/$SUB" \
+    --include-inherited \
+    --query "[].{role:roleDefinitionName, scope:scope}" \
+    -o table
+done
+```
+
+Every subscription should list `Reader`. With subscription-scoped Reader, also confirm `Management Group Reader` at the Tenant Root Group:
 
 ```bash
 az role assignment list \
   --assignee <APP_ID> \
-  --all \
-  --query "[].{role:roleDefinitionName, scope:scope}" \
-  -o table
+  --scope "/providers/Microsoft.Management/managementGroups/<TENANT_DIRECTORY_ID>" \
+  --query "[].roleDefinitionName" \
+  -o tsv
 ```
-
-The output should list `Reader` on every subscription or Management Group you bound.
 
 Then in any MCP-connected AI client:
 

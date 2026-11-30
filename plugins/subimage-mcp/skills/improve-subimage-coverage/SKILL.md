@@ -75,13 +75,13 @@ After mapping, `detected_modules` is the **set of Subimage module slugs** the re
 
 ```bash
 # Kubernetes manifests, Helm charts, or Kustomize overlays
-grep -rlE '^kind:[[:space:]]*(Deployment|StatefulSet|DaemonSet|CronJob|Ingress)[[:space:]]*$' \
+grep -rlE '^kind:[[:space:]]*(Deployment|StatefulSet|DaemonSet|ReplicaSet|Job|CronJob|Pod|Service|Ingress|ConfigMap|Secret|Namespace|ServiceAccount|Role|RoleBinding|ClusterRole|ClusterRoleBinding|NetworkPolicy|PersistentVolumeClaim|HorizontalPodAutoscaler)[[:space:]]*$' \
   --include='*.yaml' --include='*.yml' . 2>/dev/null | head -5
 find . \( -name Chart.yaml -o -name kustomization.yaml \) -not -path '*/node_modules/*' | head -5
 
 # Git hosting: host names only, with any user:token@ prefix stripped from the URL
 git remote -v 2>/dev/null | awk '{print $2}' \
-  | sed -E 's#^[a-z+]+://##; s#^[^@/]*@##; s#[:/].*##' | sort -u
+  | sed -E 's#^[a-z+]+://##; s#^.*@##; s#[:/].*##' | sort -u
 ```
 
 A Kubernetes hit adds `kubernetes`. A `github.com` or GitHub Enterprise remote adds `github`; a `gitlab.com` or self-hosted GitLab remote adds `gitlab`.
