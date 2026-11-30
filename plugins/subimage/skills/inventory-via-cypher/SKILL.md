@@ -389,5 +389,6 @@ rather than implying the page is the whole set.
 
 - `subimage:build-cypher-query` for anything relational: joins, reachability,
   ownership, blast radius, absence validation.
-- `subimage:investigate-ip`, `investigate-container`, `investigate-iam` for
+- `subimage:investigate-ip`, `subimage:investigate-container`,
+  `subimage:investigate-iam` for
   the per-domain investigation flows that start from one resource.

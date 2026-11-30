@@ -494,6 +494,6 @@ query rather than implying the page is the whole set.
 - `subimage:build-cypher-query` for relational questions that leave the
   Signal layer: ownership, reachability between arbitrary resource types.
 - `subimage:inventory-via-cypher` for flat listings of one resource type.
-- `subimage:investigate-cve`, `investigate-container`,
-  `investigate-public-exposure`, `review-attack-path` for the per-domain
+- `subimage:investigate-cve`, `subimage:investigate-container`,
+  `subimage:investigate-public-exposure`, `subimage:review-attack-path` for the per-domain
   investigation flows that start from one entity.

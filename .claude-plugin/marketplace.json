@@ -6,6 +6,9 @@
 		"name": "Subimage",
 		"email": "support@subimage.io"
 	},
+	"renames": {
+		"subimage-mcp": "subimage"
+	},
 	"plugins": [
 		{
 			"name": "subimage-setup",

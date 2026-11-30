@@ -11,10 +11,9 @@ claude plugin marketplace add subimagesec/skills
 claude plugin install subimage@subimage
 ```
 
-This plugin was called `subimage-mcp` before 0.3.0. If you installed it under that name, switch to the new one:
+This plugin was called `subimage-mcp` before 0.3.0. The marketplace maps the old name to the new one, so Claude Code moves an existing `subimage-mcp` install to `subimage` after `claude plugin marketplace update subimage`. If the old install stays, switch by hand:
 
 ```bash
-claude plugin marketplace update subimage
 claude plugin uninstall subimage-mcp@subimage
 claude plugin install subimage@subimage
 ```
