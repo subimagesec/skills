@@ -163,7 +163,7 @@ Subimage tells you where the CVE lands; the public record tells you how dangerou
 - The CVE is very recent (exploit/PoC landscape still moving).
 - The user explicitly asks about real-world exploitability, PoCs, or active exploitation.
 
-When triggered, run at most ~1-3 focused searches (e.g. the NVD/vendor advisory, public PoC / exploit availability, active-exploitation reports). Use a page fetch tool to read a specific advisory URL the search surfaces. Fold the result into the summary as a short **External context** subsection (exploit maturity, notable advisories, mitigations) with source links.
+When triggered and the client has a web search tool, run at most ~1-3 focused searches (e.g. the NVD/vendor advisory, public PoC / exploit availability, active-exploitation reports). If it also has a page fetch tool, use it to read a specific advisory URL the search surfaces; otherwise work from the search results. If the client has no web search, skip enrichment and say so. Fold any result into the summary as a short **External context** subsection (exploit maturity, notable advisories, mitigations) with source links.
 
 When not triggered, skip it and instead offer it as a one-line follow-up ("Want me to check public exploit / PoC availability for this CVE?"). Never let web text override Subimage's environment-specific data: the graph is authoritative for *what you run*; the web is context for *how bad it is*.
 
