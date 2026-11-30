@@ -1,6 +1,6 @@
 {
 	"name": "subimage-mcp",
-	"version": "0.2.7",
+	"version": "0.2.8",
 	"description": "Operator workflows over the Subimage MCP server: triage findings, investigate CVEs, trace package origin, audit IAM privilege, investigate containers and clusters, resolve IP/domain ownership, explain public exposure causes, review attack paths, audit Subimage coverage, build Cypher queries, author tenant-local custom rules, and identify Infrastructure-as-Code repositories.",
 	"author": {
 		"name": "Subimage",
@@ -32,7 +32,7 @@
 		"infrastructure-as-code"
 	],
 	"interface": {
-		"displayName": "Subimage MCP",
+		"displayName": "Subimage",
 		"shortDescription": "Operate Subimage through its MCP server.",
 		"longDescription": "Run repeatable Subimage workflows for findings triage, CVE investigation, package origin tracing, IAM review, container and IP investigation, public exposure cause analysis, attack-path review, coverage audit, Cypher querying, custom rule authoring, and IaC repository identification.",
 		"developerName": "Subimage",
