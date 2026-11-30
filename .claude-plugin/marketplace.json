@@ -21,17 +21,17 @@
 			"homepage": "https://skills.subimage.io/#subimage-setup"
 		},
 		{
-			"name": "subimage-mcp",
+			"name": "subimage",
 			"description": "Operator workflows over the Subimage MCP server: triage findings, investigate CVEs, trace package origin, audit IAM privilege, investigate containers and clusters, resolve IP/domain ownership, explain public exposure causes, review attack paths, audit Subimage coverage, build Cypher queries against the graph, author tenant-local custom rules, and identify Infrastructure-as-Code repositories.",
-			"version": "0.2.8",
-			"source": "./plugins/subimage-mcp",
+			"version": "0.3.0",
+			"source": "./plugins/subimage",
 			"author": {
 				"name": "Subimage",
 				"email": "support@subimage.io"
 			},
 			"category": "security",
 			"keywords": ["subimage", "cnapp", "mcp", "findings", "cve", "package", "provenance", "iam", "container", "kubernetes", "ip", "dns", "public-exposure", "attack-path", "cypher", "neo4j"],
-			"homepage": "https://skills.subimage.io/#subimage-mcp"
+			"homepage": "https://skills.subimage.io/#subimage"
 		}
 	]
 }

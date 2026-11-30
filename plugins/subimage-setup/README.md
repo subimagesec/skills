@@ -44,7 +44,7 @@ Open **Preferences** -> **Cursor Settings** -> **Rules, Skills, Subagents**, the
 
 ## Prerequisites
 
-None on the Subimage side: these skills generate the IaC / CLI artifacts; they do not require an authenticated Subimage tenant connection. To **verify** the result after deploying, install [`subimage-mcp`](../subimage-mcp/) and run `subimageListModules` against your tenant.
+None on the Subimage side: these skills generate the IaC / CLI artifacts; they do not require an authenticated Subimage tenant connection. To **verify** the result after deploying, install [`subimage`](../subimage/) and run `subimageListModules` against your tenant.
 
 ## Conventions
 

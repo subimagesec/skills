@@ -40,7 +40,7 @@ If multiple match, ask the user which one to audit (or audit them in turn). If n
 
 For each target, capture:
 
-- `PLUGIN` = the plugin directory (e.g. `subimage-mcp`)
+- `PLUGIN` = the plugin directory (e.g. `subimage`)
 - `NAME` = the skill directory name (e.g. `create-custom-rule`)
 - `SKILL_PATH` = `plugins/<PLUGIN>/skills/<NAME>/SKILL.md`
 
@@ -106,7 +106,7 @@ For every hit, decide whether the reference is public-surface (documented API, p
 
 ### Step 5: Redundant or obvious prerequisites
 
-This repo dropped per-skill "Requires a connected Subimage tenant" / "Connected to Subimage via MCP" phrasings because they are obvious for every `subimage-mcp` skill. Re-check that the new skill did not reintroduce them:
+This repo dropped per-skill "Requires a connected Subimage tenant" / "Connected to Subimage via MCP" phrasings because they are obvious for every `subimage` skill. Re-check that the new skill did not reintroduce them:
 
 ```bash
 grep -niE 'connected (sub[iI]mage tenant|via mcp|to sub[iI]mage)|requires a connected' "$SKILL_PATH" || echo "OK"
@@ -114,9 +114,9 @@ grep -niE 'connected (sub[iI]mage tenant|via mcp|to sub[iI]mage)|requires a conn
 
 If found, propose dropping the sentence or merging it into the tool list (e.g. "Uses `subimageX`, `subimageY`.").
 
-### Step 6: MCP tool names cross-check (subimage-mcp only)
+### Step 6: MCP tool names cross-check (subimage only)
 
-For skills under `plugins/subimage-mcp/skills/`, every MCP tool referenced should already appear in a sibling skill, in this repo's public docs (`https://app.subimage.io/docs/agents/connect_via_mcp`), or be plausibly the new tool the skill is built around.
+For skills under `plugins/subimage/skills/`, every MCP tool referenced should already appear in a sibling skill, in this repo's public docs (`https://app.subimage.io/docs/agents/connect_via_mcp`), or be plausibly the new tool the skill is built around.
 
 Extract tool names from the file and cross-check against sibling skills:
 
@@ -124,7 +124,7 @@ Extract tool names from the file and cross-check against sibling skills:
 grep -oE 'subimage[A-Z][A-Za-z]+|searchModelQueries|saveModelQuery|reportNeededImprovement' "$SKILL_PATH" \
   | sort -u \
   | while read -r tool; do
-      hits=$(grep -rl "$tool" plugins/subimage-mcp/skills/ | grep -v "$SKILL_PATH" | wc -l | tr -d ' ')
+      hits=$(grep -rl "$tool" plugins/subimage/skills/ | grep -v "$SKILL_PATH" | wc -l | tr -d ' ')
       echo "$tool : $hits other skill(s)"
     done
 ```
@@ -180,7 +180,7 @@ The summary block above, plus inline fixes the user can apply. Do not open a PR 
 
 ## Verification
 
-Run the audit on a known-good recent skill (e.g. `plugins/subimage-mcp/skills/create-custom-rule/SKILL.md`) and confirm every checkpoint returns OK. Then mutate one rule (introduce an em-dash, drop a discoverability surface) and confirm the audit catches it.
+Run the audit on a known-good recent skill (e.g. `plugins/subimage/skills/create-custom-rule/SKILL.md`) and confirm every checkpoint returns OK. Then mutate one rule (introduce an em-dash, drop a discoverability surface) and confirm the audit catches it.
 
 ## Anti-patterns
 
