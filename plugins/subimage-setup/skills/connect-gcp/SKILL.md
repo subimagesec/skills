@@ -322,7 +322,7 @@ gcloud iam service-accounts keys create subimage-sa.json \
   --iam-account="$SA_EMAIL"
 ```
 
-Store the key in AWS Secrets Manager and paste the ARN into `gcp_service_account_key`, or paste the JSON into Subimage's managed secret field.
+The `keys create` command writes a private key to `subimage-sa.json`. **The user runs it themselves; never read, print, or upload that file.** The user stores the key in AWS Secrets Manager and pastes the ARN into `gcp_service_account_key`, or pastes the JSON into Subimage's managed secret field, then deletes the local file.
 
 If using AWS Secrets Manager:
 

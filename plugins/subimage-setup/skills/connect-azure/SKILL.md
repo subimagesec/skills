@@ -51,6 +51,8 @@ Read these before generating any commands; they correct the most common wrong as
 
 ## Path A: az CLI
 
+Step 1 prints the new client secret, so **the user runs it themselves** and copies `password` straight into Subimage. Never ask for, read, or handle the secret; ask the user only for the `appId`, which is not secret. The other commands run locally under the user's own `az` session after the user approves them.
+
 ```bash
 # Pick a name for the SP.
 APP_NAME="subimage-sp"
@@ -97,7 +99,7 @@ az role assignment create \
 # subimage_azure.tf
 variable "subimage_subscription_ids" {
   type        = list(string)
-  description = "Subscription IDs SubImage should be granted Reader on."
+  description = "Subscription IDs Subimage should be granted Reader on."
 }
 
 resource "azuread_application" "subimage" {
@@ -148,7 +150,7 @@ resource "azurerm_role_assignment" "subimage_reader_mg" {
 }
 ```
 
-Pull the secret:
+The user pulls the secret and copies it straight into Subimage. **The user runs this themselves; never read or print the secret in the chat:**
 
 ```bash
 terraform output -raw subimage_client_secret
@@ -201,17 +203,29 @@ Subimage supports one Secrets account per tenant. The managed secret field does 
 
 ## Verification
 
-```bash
-az login --service-principal \
-  --username <APP_ID> \
-  --password <CLIENT_SECRET> \
-  --tenant <TENANT_DIRECTORY_ID>
+Confirm the service principal holds `Reader` on every subscription. These are read-only calls under the user's own `az` session and need no secret. `--include-inherited` also shows a binding made on a Management Group above the subscription:
 
-az account list --query "[].{id:id, name:name, state:state}" -o table
-az resource list --subscription <SUBSCRIPTION_ID> --query "[0:3].{name:name, type:type}" -o table
+```bash
+for SUB in <SUBSCRIPTION_ID_1> <SUBSCRIPTION_ID_2>; do
+  echo "== $SUB"
+  az role assignment list \
+    --assignee <APP_ID> \
+    --scope "/subscriptions/$SUB" \
+    --include-inherited \
+    --query "[].{role:roleDefinitionName, scope:scope}" \
+    -o table
+done
 ```
 
-The first command should authenticate; the second should show every subscription the SP has been bound to.
+Every subscription should list `Reader`. With subscription-scoped Reader, also confirm `Management Group Reader` at the Tenant Root Group:
+
+```bash
+az role assignment list \
+  --assignee <APP_ID> \
+  --scope "/providers/Microsoft.Management/managementGroups/<TENANT_DIRECTORY_ID>" \
+  --query "[].roleDefinitionName" \
+  -o tsv
+```
 
 Then in any MCP-connected AI client:
 

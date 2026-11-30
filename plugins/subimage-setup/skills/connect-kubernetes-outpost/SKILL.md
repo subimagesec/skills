@@ -35,9 +35,9 @@ Facts that shape the rest of this flow:
 - **One key per tenant and environment.** Every outpost in the tenant registers with the same key; only the hostname differs. Do not ask Subimage for a per-outpost key.
 - **Ask Subimage on Slack only if the page itself fails**, i.e. the key field shows an error or the deployment has no key configured. That is a provisioning gap on Subimage's side, not something the user can fix.
 
-If the key is missing from the conversation, ask for it explicitly before generating any command:
+**Never ask the user to paste the key into the conversation, and never read it from a file or the environment.** The agent writes every command and file with a `<TAILSCALE_AUTHKEY>` placeholder, and the user puts the key in place themselves in Step 3. Before generating anything, confirm the user can get the key:
 
-> "Can an admin open Settings → Outposts (`/settings/outposts` on your Subimage URL, e.g. `https://acme.subimage.io/settings/outposts`), click Reveal on the Outpost registration key, and paste it here? It starts with `tskey-client-`."
+> "Can you, or an admin, open Settings → Outposts (`/settings/outposts` on your Subimage URL, e.g. `https://acme.subimage.io/settings/outposts`) and reveal the Outpost registration key? Keep it out of this chat: you'll put it in place yourself when we deploy."
 
 ## Step 2: Collect the remaining inputs
 
@@ -66,7 +66,7 @@ Read these before generating any commands; they correct the most common wrong as
 - **The Helm chart grants cluster-wide `list` on Secrets by default** (`rbac.secrets: true`), and `list` returns Secret values, not just names. If the outpost does not need Secret contents, set `rbac: {secrets: false}` in the values file before installing. Decide this with the customer rather than shipping the default silently.
 - **Hostname mismatch is the silent failure mode.** The value entered in the Subimage module config must equal `<TENANT_ID>-<NAME>-outpost` exactly. A typo produces no log error; the sync just fails to connect.
 - **Do not pass secrets via `--set`.** Helm puts `--set` values in shell history. Use a values file (`-f values.yaml`) for the auth key. Same caveat for any Terraform variable holding it: mark it `sensitive = true`.
-- **Do not pass the placeholder strings.** `<TENANT_ID>`, `<TAILSCALE_AUTHKEY>`, `<PROXY_TARGET>` must be substituted. The container starts with literal angle-brackets in env vars and fails at the Tailscale handshake with an unhelpful "invalid auth" message.
+- **Do not pass the placeholder strings.** Substitute `<TENANT_ID>`, `<NAME>`, `<PROXY_TARGET>`, and `<VERIFY_TLS>` before handing over a command. `<TAILSCALE_AUTHKEY>` is the one placeholder the user replaces, and the steps below say where. A literal angle-bracket value makes the container fail at the Tailscale handshake with an unhelpful "invalid auth" message.
 
 ## Step 3: Deploy
 
@@ -77,7 +77,7 @@ helm repo add subimage https://subimagesec.github.io/helm-charts
 helm repo update
 ```
 
-Create `values.yaml` (do not pass secrets via `--set`, they end up in shell history):
+Create `values.yaml` with the key left as a placeholder (do not pass secrets via `--set`, they end up in shell history):
 
 ```yaml
 outpost:
@@ -93,15 +93,35 @@ outpost:
 #   secrets: false
 ```
 
-Install (the chart creates and deploys into the `subimage-outpost` namespace itself):
+**The user opens `values.yaml` and replaces `<TAILSCALE_AUTHKEY>` with the key in an editor.** Do not read the file back afterwards. Keep it out of version control: add it to `.gitignore`, or keep it outside the repo.
+
+To commit the values file instead, leave the key out of it entirely. The Secret has to exist before the install, so create the namespace first (`kubectl create namespace subimage-outpost`) and tell the chart not to create it. The user then stores the key in a Kubernetes Secret in that namespace through their own secret tooling (External Secrets, Sealed Secrets, or similar), under the key `TAILSCALE_AUTHKEY`, with `?ephemeral=true` appended to the value. The values file points at that Secret:
+
+```yaml
+namespace:
+  create: false                        # created above, before the Secret
+outpost:
+  # tenantId, proxyTarget, verifyTls as above
+  authKey:
+    secret:
+      create: false
+      name: "<SECRET_NAME>"
+```
+
+Install (unless `namespace.create` is `false`, the chart creates the `subimage-outpost` namespace and deploys into it):
 
 ```bash
 helm install subimage-outpost subimage/subimage-outpost -f values.yaml
 ```
 
-Terraform wrapper if your repo is HCL-driven:
+Terraform wrapper if your repo is HCL-driven. The user supplies `subimage_tailscale_authkey` from their secret store, or sets `TF_VAR_subimage_tailscale_authkey` in their own shell; never write it into a committed `.tfvars` file. Terraform stores `helm_release` values in state in plain text (`sensitive` only hides them from output), so keep state in an encrypted, access-restricted backend, or use the pre-existing Secret values above so the key never reaches Terraform:
 
 ```hcl
+variable "subimage_tailscale_authkey" {
+  type      = string
+  sensitive = true
+}
+
 resource "helm_release" "subimage_outpost" {
   name       = "subimage-outpost"
   repository = "https://subimagesec.github.io/helm-charts"
@@ -114,7 +134,7 @@ resource "helm_release" "subimage_outpost" {
       verifyTls   = var.subimage_verify_tls
       # name      = var.subimage_outpost_name
       authKey = {
-        value = var.subimage_tailscale_authkey # mark variable sensitive
+        value = var.subimage_tailscale_authkey
       }
     }
   })]
@@ -132,18 +152,22 @@ OUTPOST_VERSION=<newest-release-tag>
 
 docker pull ghcr.io/subimagesec/subimage-outpost:${OUTPOST_VERSION}
 
-docker run -d \
-  --name subimage-outpost \
-  --restart unless-stopped \
-  -e TAILSCALE_AUTHKEY='<TAILSCALE_AUTHKEY>?ephemeral=true' \
-  -e TENANT_ID=<TENANT_ID> \
-  -e NAME=<NAME> \
-  -e PROXY_TARGET=<PROXY_TARGET> \
-  -e VERIFY_TLS=<VERIFY_TLS> \
-  ghcr.io/subimagesec/subimage-outpost:${OUTPOST_VERSION}
+# The user runs this command. It prompts for the key without echoing it or
+# saving it in shell history, and the agent never sees it.
+( printf 'Outpost registration key: ' >&2; read -rs OUTPOST_KEY; echo >&2
+  export TAILSCALE_AUTHKEY="${OUTPOST_KEY}?ephemeral=true"
+  docker run -d \
+    --name subimage-outpost \
+    --restart unless-stopped \
+    -e TAILSCALE_AUTHKEY \
+    -e TENANT_ID=<TENANT_ID> \
+    -e NAME=<NAME> \
+    -e PROXY_TARGET=<PROXY_TARGET> \
+    -e VERIFY_TLS=<VERIFY_TLS> \
+    ghcr.io/subimagesec/subimage-outpost:${OUTPOST_VERSION} )
 ```
 
-`?ephemeral=true` is mandatory here: nothing appends it on the Docker path.
+The parentheses run the prompt and `docker run` as one command in a subshell, so the user's shell keeps no copy of the key. The running container does hold it in its environment, which the outpost needs to reconnect; anyone who can `docker inspect` the container can read it. `-e TAILSCALE_AUTHKEY` with no value passes the variable through, so the key never appears on the command line. `?ephemeral=true` is mandatory here: nothing appends it on the Docker path. On ECS, Cloud Run, or another runtime, inject `TAILSCALE_AUTHKEY` from that platform's secret store instead.
 
 Optional env vars:
 
@@ -228,7 +252,7 @@ OUTPOST_VERSION=<newest-release-tag>   # check the package page linked in Step 3
 
 docker pull ghcr.io/subimagesec/subimage-outpost:${OUTPOST_VERSION}
 docker stop subimage-outpost && docker rm subimage-outpost
-# Re-run the same docker run command with the new OUTPOST_VERSION.
+# The user re-runs the prompted docker run command from Step 3 with the new OUTPOST_VERSION.
 ```
 
 Settings → Outposts flags an outdated outpost version next to the hostname, which is the signal to run this.
@@ -246,7 +270,7 @@ Settings → Outposts flags an outdated outpost version next to the hostname, wh
 
 - The outpost only opens an **outbound** WireGuard connection to Tailscale. No inbound firewall changes are needed.
 - All traffic between Subimage and the outpost is encrypted via WireGuard.
-- The registration key is a credential. Keep it out of shell history (use a values file, not `--set`) and mark any Terraform variable holding it `sensitive = true`.
+- The registration key is a credential. It never goes through the conversation: the user puts it in the values file, a Kubernetes Secret, or the silent prompt in the Docker command. Keep it out of shell history (no `--set`), out of version control, and mark any Terraform variable holding it `sensitive = true`.
 - The Helm chart's default RBAC includes cluster-wide `list` on Secrets, which exposes Secret values. Opt out with `rbac: {secrets: false}` when the outpost does not need them.
 - Outposts in the same tenant share a Tailscale tag but cannot reach each other: Tailscale ACLs block outpost-to-outpost traffic.
 
