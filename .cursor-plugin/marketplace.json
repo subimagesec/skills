@@ -6,7 +6,7 @@
 	},
 	"metadata": {
 		"description": "Agent skills for Subimage, the cloud-native security platform: onboarding cloud/SaaS data sources and operator workflows over the Subimage MCP server.",
-		"version": "0.2.6"
+		"version": "0.2.7"
 	},
 	"plugins": [
 		{
