@@ -3,12 +3,15 @@
 	"name": "subimage-setup",
 	"displayName": "Subimage Setup",
 	"description": "Onboard cloud and SaaS data sources into Subimage from your IaC or CLI environment (AWS, GCP, Azure, GitHub, Kubernetes outpost). Terraform / CloudFormation / Helm / aws-cli / gcloud / az / gh paths.",
-	"version": "0.2.2",
+	"version": "0.2.3",
 	"author": {
 		"name": "Subimage",
 		"email": "support@subimage.io"
 	},
 	"homepage": "https://skills.subimage.io/#subimage-setup",
 	"repository": "https://github.com/subimagesec/skills",
-	"license": "MIT"
+	"license": "MIT",
+	"icon": "./assets/icon.png",
+	"privacyPolicyUrl": "https://www.subimage.io/trust/privacy/",
+	"termsOfServiceUrl": "https://www.subimage.io/trust/terms/"
 }

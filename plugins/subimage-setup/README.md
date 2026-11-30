@@ -1,6 +1,6 @@
 # subimage-setup
 
-Onboarding recipes for [Subimage](https://subimage.io) data sources from your IaC or CLI environment. Each skill walks the agent through deploying the credentials and IAM Subimage needs to inventory a cloud or SaaS account.
+Onboarding recipes for [Subimage](https://subimage.io) data sources from your IaC or CLI environment. Each skill walks the agent through creating the read-only access Subimage needs to inventory a cloud or SaaS account: an IAM role, a workload identity binding, a service principal, a GitHub App install, or an outpost.
 
 ## Install
 
@@ -34,6 +34,13 @@ Open **Preferences** -> **Cursor Settings** -> **Rules, Skills, Subagents**, the
 | [`subimage-setup:connect-kubernetes-outpost`](./skills/connect-kubernetes-outpost/SKILL.md) | Deploy the Subimage Outpost (Helm or Docker) so Subimage can reach private APIs (private Kubernetes clusters, on-prem Jamf, etc.). |
 | [`subimage-setup:connect-github`](./skills/connect-github/SKILL.md) | Install the Subimage GitHub App, or wire a PAT for GitHub Enterprise Server. |
 | [`subimage-setup:connect-declarative-schema`](./skills/connect-declarative-schema/SKILL.md) | Bring custom context (service catalogs, ownership, CMDB) into the graph: JSONL data, YAML schema, and S3 or GCS plumbing. |
+
+## What it runs and connects to
+
+- **No MCP server, hooks, or bundled scripts.** The plugin is Markdown skills only.
+- **Commands run locally, under the user's own sign-in.** When the user approves, the agent runs the provider's own CLI (`aws`, `gcloud`, `az`, `gh`, `kubectl`, `helm`, `terraform`) in the user's shell. Those CLIs talk only to the provider's API. Most paths instead produce a Terraform, CloudFormation, or Helm file for the user to apply.
+- **Credentials stay with the user.** The skills never read credential files, tokens, or environment variables. Where a path creates a secret, such as an Azure client secret or a GCP key in the fallback path, the user runs that step and copies the value straight into Subimage.
+- **Nothing is sent to Subimage by the plugin.** The user enters the resulting identifiers (role ARN, client ID, project number) in the Subimage UI.
 
 ## Prerequisites
 

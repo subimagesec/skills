@@ -9,6 +9,14 @@ description: 'Wire one or more AWS accounts into Subimage by deploying the SubIm
 
 Deploys a read-only IAM role named `SubImageScanRole` in one or more AWS accounts so Subimage can assume it and inventory the account. Walks the user through three paths and asks for the values it needs before running anything.
 
+## Where commands run
+
+Every command this skill runs, it runs in the user's own shell, under the AWS CLI session the user already has. Show each command to the user and run it only after the user approves.
+
+- Never open, print, or copy AWS credential files, access keys, or session tokens, and never ask the user to paste them.
+- Credentials stay on the user's machine. The skill sends nothing to Subimage. Subimage reaches the account later by assuming `SubImageScanRole` from its own AWS account, under the trust policy this skill creates.
+- Paths A and B produce a template or Terraform file that the user applies with their own tooling. Path C calls the AWS CLI directly, so it needs a session in the target account that can create IAM roles.
+
 ## When to use
 
 ✅ User wants to onboard an AWS account, an Organization, or the management account into Subimage.
@@ -64,7 +72,7 @@ Deploys the role into every existing and future account in the organization. Ser
 
    ```yaml
    AWSTemplateFormatVersion: '2010-09-09'
-   Description: IAM role used by SubImage to inventory this AWS account.
+   Description: IAM role used by Subimage to inventory this AWS account.
    Resources:
      SubImageScanRole:
        Type: AWS::IAM::Role
@@ -144,7 +152,7 @@ Deploys the role into every existing and future account in the organization. Ser
                    Resource: '*'
    Outputs:
      SubImageScanRoleArn:
-       Description: ARN of the created SubImage scanning IAM Role.
+       Description: ARN of the created Subimage scanning IAM Role.
        Value: !GetAtt SubImageScanRole.Arn
    ```
 
@@ -330,7 +338,7 @@ and reference `var.subimage_tenant_account_id`, `var.subimage_tenant_id` in the 
 
 ## Path C: Manual aws-cli
 
-For a one-off account or environments without IaC. Run with credentials in the target account.
+For a one-off account or environments without IaC. These commands run locally under the user's own AWS CLI session in the target account. Show them to the user and run them only after the user approves.
 
 ```bash
 TRUST_POLICY=$(cat <<EOF
@@ -414,15 +422,16 @@ After the role exists, the user must add the accounts to the AWS module:
 
 ## Verification
 
-Run from a host that has Subimage's tenant credentials, or call the MCP tool from a connected client:
+Confirm the trust policy names the Subimage principal. This is a read-only call under the user's own AWS CLI session in the target account:
 
 ```bash
-aws sts assume-role \
-  --role-arn arn:aws:iam::<one-account-id>:role/SubImageScanRole \
-  --role-session-name verify
+aws iam get-role \
+  --role-name SubImageScanRole \
+  --query 'Role.AssumeRolePolicyDocument.Statement[].Principal.AWS' \
+  --output text
 ```
 
-A successful response with `Credentials` confirms the trust policy. Then in any MCP-connected AI client:
+The output must be `arn:aws:iam::<TENANT_ACCOUNT_ID>:role/<TENANT_ID>-subimage-readonly` with the real values, not the angle-bracket placeholders. Only that Subimage principal can assume the role, so the end-to-end check is a sync. In any MCP-connected AI client:
 
 ```
 subimageListModules()

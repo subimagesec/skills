@@ -142,7 +142,7 @@ gh api /orgs/<GITHUB_ORG>/installations \
   --jq '.installations[] | select(.app_slug == "subimage-sync") | {id, target_type, repository_selection}'
 ```
 
-For PAT, the user can check the token reaches the org before pasting it. On GitHub.com:
+For PAT, the user can check the token reaches the org before pasting it into Subimage. **The user runs these checks themselves; never ask for or handle the token.** On GitHub.com:
 
 ```bash
 GH_TOKEN=<your-token> gh api /user/memberships/orgs/<GITHUB_ORG> --jq '{state, role}'

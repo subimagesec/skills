@@ -9,7 +9,7 @@ description: Audit the current repo for cloud / SaaS providers that are NOT yet 
 
 Three passes:
 
-1. **Detect** which providers the user's current repo and local environment touch (Terraform providers, CLI configs, git remotes).
+1. **Detect** which providers the current repo touches (Terraform providers, Kubernetes manifests, git remote hosts, package manifests), then ask the user about providers the repo does not show.
 2. **Cross-reference** with `subimageListModules` to compute coverage gaps and link them to the right setup skill.
 3. **Inspect** the security rules that have findings: list them directly, group by tag, and surface the top actionable ones, prioritizing tags whose resources come from a recently-detected or newly-enabled provider.
 
@@ -28,6 +28,10 @@ This is the bridge between IaC reality and Subimage observability. Most other sk
 
 - The skill runs against the **current working directory**. Run it from the root of the IaC or scripts repo to maximize signal.
 - Uses `subimageListModules`, `subimageListRules`, `subimageRunCypher`.
+
+## What it reads
+
+Detection reads only files inside the current repo and the host names of its git remotes. It does not open home-directory CLI configs, kubeconfig files, cloud credential files, environment variables, or CLI sign-in state. When the repo does not show a provider, the skill asks the user. Nothing from the repo is sent to Subimage: the only Subimage calls are the MCP tools above, and they carry module slugs and rule IDs.
 
 ## Workflow
 
@@ -67,15 +71,20 @@ Normalize each Terraform provider name to the matching Subimage module slug **be
 
 After mapping, `detected_modules` is the **set of Subimage module slugs** the repo touches. Drop entries whose mapped slug is `none`: they cannot be a coverage gap by definition.
 
-**CLI / environment signals** (weaker, but useful when no IaC):
+**Other repo signals** (weaker, but useful when the repo has no Terraform):
 
 ```bash
-ls ~/.aws/config 2>/dev/null && echo "aws cli configured"
-ls ~/.config/gcloud/configurations/ 2>/dev/null | head && echo "gcloud configured"
-kubectl config get-contexts 2>/dev/null | tail -n +2 | awk '{print $2}' | sort -u
-gh auth status 2>/dev/null | grep -E 'Logged in to' || true
-git remote -v 2>/dev/null | awk '{print $2}' | sort -u  # github.com / gitlab.com / bitbucket.org / ghe host
+# Kubernetes manifests, Helm charts, or Kustomize overlays
+grep -rlE '^kind:[[:space:]]*(Deployment|StatefulSet|DaemonSet|CronJob|Ingress)[[:space:]]*$' \
+  --include='*.yaml' --include='*.yml' . 2>/dev/null | head -5
+find . \( -name Chart.yaml -o -name kustomization.yaml \) -not -path '*/node_modules/*' | head -5
+
+# Git hosting: host names only, with any user:token@ prefix stripped from the URL
+git remote -v 2>/dev/null | awk '{print $2}' \
+  | sed -E 's#^[a-z+]+://##; s#^[^@/]*@##; s#[:/].*##' | sort -u
 ```
+
+A Kubernetes hit adds `kubernetes`. A `github.com` or GitHub Enterprise remote adds `github`; a `gitlab.com` or self-hosted GitLab remote adds `gitlab`.
 
 **Manifest signals** (optional, only if there are package manifests in the repo):
 
@@ -83,6 +92,12 @@ git remote -v 2>/dev/null | awk '{print $2}' | sort -u  # github.com / gitlab.co
 - `requirements.txt` / `pyproject.toml` containing `boto3`, `google-cloud-*`, `azure-mgmt-*` → reinforces cloud providers.
 
 Treat manifest hits as additive but lower-confidence than Terraform providers.
+
+**Ask the user** about what the repo does not show. Teams often define AWS in one repo and GitHub or Okta in another, or run clusters this repo never mentions. Ask once:
+
+> Which cloud and SaaS providers does your team use that this repo does not define? For example AWS, GCP, Azure, GitHub, GitLab, Kubernetes, Okta.
+
+Map each answer to its module slug with the table above and add it to `detected_modules`, marked as user-reported. If the user skips the question, continue with what the repo shows.
 
 ### 2. List enabled Subimage modules
 
@@ -202,6 +217,7 @@ Do not auto-load. The user opts in.
 
 ## Anti-patterns
 
+- Probing the local machine to detect providers: home-directory CLI config, kubeconfig contexts, CLI sign-in state, or environment variables. Read the repo and ask the user instead.
 - Treating manifest hits as authoritative. `boto3` in a requirements file does not mean AWS is in production; Terraform `provider "aws"` does.
 - Recommending modules Subimage does not support. Only Tier 1 / Tier 2 modules. Note unsupported providers without linking.
 - Generating a wall of findings. Top 5 is the budget; deeper goes into `subimage-mcp:triage-new-findings`.

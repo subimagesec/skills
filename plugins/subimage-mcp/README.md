@@ -43,6 +43,13 @@ Open **Preferences** -> **Cursor Settings** -> **Rules, Skills, Subagents**, the
 | [`subimage-mcp:create-custom-rule`](./skills/create-custom-rule/SKILL.md) | Design a tenant-local custom Cypher rule from what its findings should drive, validate it against the live tenant graph, and save it with `subimageCreateCustomRule`, or fix and update an existing one with `subimageUpdateCustomRule`. |
 | [`subimage-mcp:identify-iac-repositories`](./skills/identify-iac-repositories/SKILL.md) | Identify and rank the repositories that manage Infrastructure as Code, gated on enabled modules, grouped by confidence, and saved to memory on confirmation. |
 
+## What it runs and connects to
+
+- **One remote MCP server:** `https://app.subimage.io/mcp` over streamable HTTP, declared in [`mcp/claude.json`](./mcp/claude.json). The plugin has no hooks, bundled scripts, or other network endpoints.
+- **Sign-in is OAuth in the browser.** The plugin stores no token and forwards no environment variables or local credentials to the server.
+- **Local reads are limited to the current repo.** `improve-subimage-coverage` reads Terraform, Kubernetes, and package manifests in the working directory to detect providers, and `investigate-package` searches its manifests and lockfiles. Neither reads home-directory CLI config or credentials. Every other skill works through the MCP server only.
+- Privacy policy: https://www.subimage.io/trust/privacy/
+
 ## MCP server
 
 This plugin ships the Subimage MCP server config (`https://app.subimage.io/mcp`, streamable HTTP), so installing it wires the server into your client automatically. On first use your browser opens for OAuth; only users added to your Subimage tenant on the Team settings page can authenticate. No token is stored in the plugin. See [connect via MCP](https://docs.subimage.io/docs/agents/connect_via_mcp) for manual setup and machine-to-machine tokens.
