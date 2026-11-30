@@ -39,6 +39,7 @@
 		"category": "Security",
 		"capabilities": ["Interactive"],
 		"websiteURL": "https://subimage.io",
+		"supportURL": "https://www.subimage.io/support",
 		"privacyPolicyURL": "https://www.subimage.io/trust/privacy/",
 		"termsOfServiceURL": "https://www.subimage.io/trust/terms/",
 		"brandColor": "#008CFF",
@@ -47,7 +48,6 @@
 		"defaultPrompt": [
 			"Triage new Subimage findings.",
 			"Investigate a CVE in Subimage.",
-			"Trace a vulnerable package to its image layer.",
 			"Review a Subimage attack path."
 		]
 	},
