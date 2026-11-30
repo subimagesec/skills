@@ -5,7 +5,7 @@ Agent skills marketplace for [Subimage](https://subimage.io), the cloud-native s
 Two plugins ship from this repo:
 
 - **`subimage-setup`**: onboarding recipes for cloud and SaaS data sources (AWS, GCP, Azure, GitHub, Kubernetes outpost). Terraform / CloudFormation / Helm / aws-cli / gcloud / az / gh paths. Designed to run inside an IaC or scripts repo.
-- **`subimage-mcp`**: operator workflows over the Subimage MCP server (triage findings, investigate CVEs, trace package origin, review attack paths, audit Subimage coverage, build Cypher queries against the graph). Designed to run alongside an authenticated Subimage tenant.
+- **`subimage`**: operator workflows over the Subimage MCP server (triage findings, investigate CVEs, trace package origin, review attack paths, audit Subimage coverage, build Cypher queries against the graph). Designed to run alongside an authenticated Subimage tenant.
 
 The two are independent; install whichever your workflow needs.
 
@@ -16,7 +16,7 @@ The two are independent; install whichever your workflow needs.
 ```bash
 claude plugin marketplace add subimagesec/skills
 claude plugin install subimage-setup@subimage
-claude plugin install subimage-mcp@subimage
+claude plugin install subimage@subimage
 ```
 
 ### Codex
@@ -26,7 +26,7 @@ codex plugin marketplace add subimagesec/skills
 codex
 ```
 
-Then run `/plugins`, select **Subimage Skills**, and install `subimage-setup` and/or `subimage-mcp`.
+Then run `/plugins`, select **Subimage Skills**, and install `subimage-setup` and/or `subimage`.
 
 ### Cursor
 
@@ -56,27 +56,27 @@ After install, skills are namespaced under their plugin:
 /subimage-setup:connect-github
 /subimage-setup:connect-declarative-schema
 
-/subimage-mcp:triage-new-findings
-/subimage-mcp:investigate-cve
-/subimage-mcp:investigate-package
-/subimage-mcp:investigate-iam
-/subimage-mcp:investigate-container
-/subimage-mcp:investigate-ip
-/subimage-mcp:investigate-public-exposure
-/subimage-mcp:review-attack-path
-/subimage-mcp:improve-subimage-coverage
-/subimage-mcp:inventory-via-cypher
-/subimage-mcp:signals-via-cypher
-/subimage-mcp:build-cypher-query
-/subimage-mcp:create-custom-rule
-/subimage-mcp:identify-iac-repositories
+/subimage:triage-new-findings
+/subimage:investigate-cve
+/subimage:investigate-package
+/subimage:investigate-iam
+/subimage:investigate-container
+/subimage:investigate-ip
+/subimage:investigate-public-exposure
+/subimage:review-attack-path
+/subimage:improve-subimage-coverage
+/subimage:inventory-via-cypher
+/subimage:signals-via-cypher
+/subimage:build-cypher-query
+/subimage:create-custom-rule
+/subimage:identify-iac-repositories
 ```
 
 Most are **model-invocable**: the agent picks them up automatically from the description when the user phrasing matches. You can also call any of them by name as a slash command.
 
 ## Prerequisites
 
-`subimage-mcp` skills run against the Subimage MCP server: https://docs.subimage.io/docs/agents/connect_via_mcp
+`subimage` skills run against the Subimage MCP server: https://docs.subimage.io/docs/agents/connect_via_mcp
 
 `subimage-setup` skills run anywhere a shell or IaC repo lives; no tenant connection is required to generate the IaC code (only to verify it afterwards).
 
@@ -99,7 +99,7 @@ plugins/
       connect-kubernetes-outpost/SKILL.md
       connect-github/SKILL.md
       connect-declarative-schema/SKILL.md
-  subimage-mcp/
+  subimage/
     .codex-plugin/plugin.json
     .claude-plugin/plugin.json
     skills/

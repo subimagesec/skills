@@ -17,10 +17,10 @@
 			"category": "Security"
 		},
 		{
-			"name": "subimage-mcp",
+			"name": "subimage",
 			"source": {
 				"source": "local",
-				"path": "./plugins/subimage-mcp"
+				"path": "./plugins/subimage"
 			},
 			"policy": {
 				"installation": "AVAILABLE",
