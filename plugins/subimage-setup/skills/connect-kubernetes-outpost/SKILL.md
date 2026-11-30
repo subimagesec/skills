@@ -167,7 +167,7 @@ docker pull ghcr.io/subimagesec/subimage-outpost:${OUTPOST_VERSION}
     ghcr.io/subimagesec/subimage-outpost:${OUTPOST_VERSION} )
 ```
 
-The parentheses run the prompt and `docker run` as one command in a subshell, so the key never outlives it. `-e TAILSCALE_AUTHKEY` with no value passes the variable through, so the key never appears on the command line. `?ephemeral=true` is mandatory here: nothing appends it on the Docker path. On ECS, Cloud Run, or another runtime, inject `TAILSCALE_AUTHKEY` from that platform's secret store instead.
+The parentheses run the prompt and `docker run` as one command in a subshell, so the user's shell keeps no copy of the key. The running container does hold it in its environment, which the outpost needs to reconnect; anyone who can `docker inspect` the container can read it. `-e TAILSCALE_AUTHKEY` with no value passes the variable through, so the key never appears on the command line. `?ephemeral=true` is mandatory here: nothing appends it on the Docker path. On ECS, Cloud Run, or another runtime, inject `TAILSCALE_AUTHKEY` from that platform's secret store instead.
 
 Optional env vars:
 
