@@ -37,6 +37,8 @@ Detection reads only files inside the current repo and the host names of its git
 
 ### 1. Detect providers from the local repo
 
+If no local repository is available (for example in ChatGPT, which has no local files), skip this step: ask the user which cloud and SaaS providers they use, map the answers to module slugs with the table below, and continue at step 2.
+
 Build a set `detected_providers` of raw Terraform provider names from these signals. They are read-only; nothing here mutates the repo. The next step normalizes this set to Subimage module slugs (`detected_modules`).
 
 **Terraform providers** (strongest signal):

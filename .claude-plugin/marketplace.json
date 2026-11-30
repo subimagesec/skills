@@ -1,7 +1,7 @@
 {
 	"$schema": "https://json.schemastore.org/claude-code-marketplace.json",
 	"name": "subimage",
-	"description": "Skills for AI agents working with Subimage, the cloud-native security platform. Setup recipes for IaC repos and operator workflows over the Subimage MCP server.",
+	"description": "Skills for AI agents working with Subimage, the cloud-native security platform. Setup recipes for IaC repos and operator workflows over your Subimage security graph.",
 	"owner": {
 		"name": "Subimage",
 		"email": "support@subimage.io"
@@ -25,8 +25,8 @@
 		},
 		{
 			"name": "subimage",
-			"description": "Operator workflows over the Subimage MCP server: triage findings, investigate CVEs, trace package origin, audit IAM privilege, investigate containers and clusters, resolve IP/domain ownership, explain public exposure causes, review attack paths, audit Subimage coverage, build Cypher queries against the graph, author tenant-local custom rules, and identify Infrastructure-as-Code repositories.",
-			"version": "0.3.0",
+			"description": "Operator workflows over your Subimage security graph: triage findings, investigate CVEs, trace package origin, audit IAM privilege, investigate containers and clusters, resolve IP/domain ownership, explain public exposure causes, review attack paths, audit Subimage coverage, build Cypher queries against the graph, author tenant-local custom rules, and identify Infrastructure-as-Code repositories.",
+			"version": "0.3.1",
 			"source": "./plugins/subimage",
 			"author": {
 				"name": "Subimage",
