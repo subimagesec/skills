@@ -24,16 +24,16 @@ Outpost-eligible modules: `bigfix`, `crowdstrike`, `jamf`, `kandji`, `kubernetes
 
 Do this first. Everything else is deployment mechanics; without a credential there is nothing to deploy. The outpost joins with one of two:
 
-- **Workload identity (preferred where it works).** The outpost presents a short-lived token from the platform it runs on, so there is no secret to store or rotate. It works in a Kubernetes cluster whose OIDC issuer is publicly reachable (EKS and GKE are; turn it on for AKS), on EC2 or ECS with an IAM role, and with any other public OIDC issuer. Needs outpost image 1.2.8 or later, and chart 1.9.0 or later on Kubernetes.
+- **Workload identity (preferred where it works).** The outpost presents a short-lived token from the platform it runs on, so the customer has no secret to store or rotate. It works in a Kubernetes cluster whose OIDC issuer is publicly reachable (EKS and GKE are; on AKS, turn on the OIDC issuer), on EC2 or ECS with an IAM role, and with any other public OIDC issuer. It needs outpost image 1.2.8 or later, and on Kubernetes, chart 1.9.0 or later.
 - **Registration key.** A long-lived Tailscale OAuth client secret, for anywhere else, such as an on-premises host.
 
 ### Workload identity
 
-An admin creates it under **Settings → Outposts → Add workload identity**. For Kubernetes, pick **Kubernetes** and enter the cluster's issuer (`kubectl get --raw /.well-known/openid-configuration | jq -r .issuer`), the namespace and the service account the outpost will run as. The chart's defaults are both `subimage-outpost`. Subimage shows the identity's client ID and audience under **Set up**. Neither is a secret, so the user can paste the client ID into the conversation and the values file can be committed. Use the Kubernetes values in Path A below.
+An admin creates it in **Settings** > **Outposts** with **Add workload identity**. For Kubernetes, the admin selects **Kubernetes** and enters the cluster's issuer (`kubectl get --raw /.well-known/openid-configuration | jq -r .issuer`), the namespace, and the service account that the outpost runs as. The chart's default for both is `subimage-outpost`. Subimage shows the identity's client ID and audience under **Set up**. Neither is a secret, so the user can paste the client ID into the conversation and commit the values file. Use the workload identity values in Path A.
 
 ### Registration key
 
-1. Open **Settings → Outposts** at `/settings/outposts` on the tenant's Subimage URL. Deployments are single-tenant, so for most customers that is `https://<slug>.subimage.io/settings/outposts` (e.g. `https://acme.subimage.io/settings/outposts`).
+1. Open **Settings** > **Outposts** at `/settings/outposts` on the tenant's Subimage URL. Deployments are single-tenant, so for most customers that is `https://<slug>.subimage.io/settings/outposts` (e.g. `https://acme.subimage.io/settings/outposts`).
 2. In the **Outpost registration key** field, click **Reveal**, then copy the value.
 3. The key starts with `tskey-client-`. It is a Tailscale OAuth client secret that Subimage provisions for the tenant; the user never signs up for Tailscale.
 
@@ -46,7 +46,7 @@ Facts that shape the rest of this flow:
 
 **Never ask the user to paste the key into the conversation, and never read it from a file or the environment.** The agent writes every command and file with a `<TAILSCALE_AUTHKEY>` placeholder, and the user puts the key in place themselves in Step 3. Before generating anything, confirm the user can get the key:
 
-> "Can you, or an admin, open Settings → Outposts (`/settings/outposts` on your Subimage URL, e.g. `https://acme.subimage.io/settings/outposts`) and reveal the Outpost registration key? Keep it out of this chat: you'll put it in place yourself when we deploy."
+> "Can you, or an admin, open Settings > Outposts (`/settings/outposts` on your Subimage URL, e.g. `https://acme.subimage.io/settings/outposts`) and reveal the Outpost registration key? Keep it out of this chat: you'll put it in place yourself when we deploy."
 
 ## Step 2: Collect the remaining inputs
 
@@ -54,12 +54,12 @@ Facts that shape the rest of this flow:
 
 | Value | Where to find it | If missing, ask |
 |---|---|---|
-| `<TENANT_ID>` | Subimage tenant slug, i.e. the subdomain of the Subimage URL (`acme` in `https://acme.subimage.io`). Also shown at **Settings → Modules**. | "What is your Subimage tenant ID (the slug, e.g. `acme`)? It is the subdomain of your Subimage URL." |
+| `<TENANT_ID>` | Subimage tenant slug, i.e. the subdomain of the Subimage URL (`acme` in `https://acme.subimage.io`). Also shown at **Settings** > **Modules**. | "What is your Subimage tenant ID (the slug, e.g. `acme`)? It is the subdomain of your Subimage URL." |
 | `<NAME>` | Optional. Unique name for this outpost; only matters if you deploy several. Default: `subimage`. | "Is this the only outpost for this tenant, or should I assign a unique `NAME` (e.g. `eks-prod`, `it`)?" |
 | `<PROXY_TARGET>` | Internal HTTPS URL the outpost will proxy to (e.g. `https://kubernetes.default.svc` for in-cluster, or `https://jamf.corp.example.com`). | "What internal URL should this outpost proxy traffic to?" |
 | `<VERIFY_TLS>` | `true` for valid public certs, `false` for self-signed. See the TLS gotcha before answering. | "Does the target endpoint use a publicly-signed TLS cert? If yes, `VERIFY_TLS=true`. If self-signed, `false`." |
 | Deployment platform | Helm (Kubernetes) or Docker (ECS/EC2/Cloud Run). | "Will you deploy on Kubernetes (Helm chart) or as a standalone container (Docker)?" |
-| `<CLIENT_ID>`, `<NAMESPACE>`, `<SERVICE_ACCOUNT>` | Workload identity only: the client ID from **Set up**, and the namespace and service account the identity trusts (shown under **Trusts** as `system:serviceaccount:<NAMESPACE>:<SERVICE_ACCOUNT>`). | "What is the workload identity's client ID, and which namespace and service account does it trust?" |
+| `<CLIENT_ID>`, `<NAMESPACE>`, `<SERVICE_ACCOUNT>` | Workload identity only: the client ID from **Set up**, and the namespace and service account that the identity trusts (shown under **Trusts** as `system:serviceaccount:<NAMESPACE>:<SERVICE_ACCOUNT>`). | "What is the workload identity's client ID, and which namespace and service account does it trust?" |
 
 The Tailscale hostname is derived as `<TENANT_ID>-<NAME>-outpost`. You will paste this hostname into the Subimage module config in Step 5.
 
@@ -75,7 +75,7 @@ Read these before generating any commands; they correct the most common wrong as
 - **TLS verification defaults differ between the two paths.** The container image defaults `VERIFY_TLS` to `false`; the Helm chart defaults `verifyTls` to `true`. Always set it explicitly. For the in-cluster Kubernetes API, prefer keeping `verifyTls: true`: the outpost auto-detects the serviceaccount CA at `/var/run/secrets/kubernetes.io/serviceaccount/ca.crt` and verifies properly. Reach for `false` only when the target really self-signs and no CA bundle is available.
 - **The Helm chart grants cluster-wide `list` on Secrets by default** (`rbac.secrets: true`), and `list` returns Secret values, not just names. If the outpost does not need Secret contents, set `rbac: {secrets: false}` in the values file before installing. Decide this with the customer rather than shipping the default silently.
 - **Hostname mismatch is the silent failure mode.** The value entered in the Subimage module config must equal `<TENANT_ID>-<NAME>-outpost` exactly. A typo produces no log error; the sync just fails to connect.
-- **A workload identity must trust exactly the pod's service account.** The chart runs the pod as `serviceAccount.name` in `namespace.name`; when those differ from the identity's subject, the outpost log shows `token exchange failed`. Set both explicitly. Workload identity needs chart 1.9.0 or later: older charts always set `TAILSCALE_AUTHKEY`, and the 1.2.8 image refuses to start with both a key and a client ID.
+- **A workload identity must trust exactly the pod's service account.** The chart runs the pod as `serviceAccount.name` in `namespace.name`. If those differ from the identity's subject, the outpost log shows `token exchange failed`, so set both explicitly. Workload identity needs chart 1.9.0 or later: older charts always set `TAILSCALE_AUTHKEY`, and the 1.2.8 image refuses to start with both a key and a client ID.
 - **Do not pass secrets via `--set`.** Helm puts `--set` values in shell history. Use a values file (`-f values.yaml`) for the auth key. Same caveat for any Terraform variable holding it: mark it `sensitive = true`.
 - **Do not pass the placeholder strings.** Substitute `<TENANT_ID>`, `<NAME>`, `<PROXY_TARGET>`, and `<VERIFY_TLS>` before handing over a command. `<TAILSCALE_AUTHKEY>` is the one placeholder the user replaces, and the steps below say where. A literal angle-bracket value makes the container fail at the Tailscale handshake with an unhelpful "invalid auth" message.
 
@@ -196,7 +196,7 @@ resource "helm_release" "subimage_outpost" {
 }
 ```
 
-An existing release moves from the registration key to a workload identity by adding `workloadIdentity.clientId` and upgrading; the chart removes its Secret, and the hostname stays the same.
+To move an existing release from the registration key to a workload identity, add `workloadIdentity.clientId` and upgrade. The chart removes its Secret, and the hostname stays the same.
 
 Advanced options (RBAC tuning, corporate proxy, network policies, pod security, node selectors, timeouts) live in the chart README: https://github.com/subimagesec/helm-charts/blob/main/charts/subimage-outpost/README.md
 
@@ -234,7 +234,7 @@ Optional env vars:
 
 ## Step 4: Verify the outpost is up
 
-Start in the Subimage UI: **Settings → Outposts** (`/settings/outposts`) lists every registered outpost with its hostname, Online/Offline status, last-seen time, and outpost version (flagged when outdated). The **Logs** button streams that outpost's logs without cluster access, which is the fastest check and works even when the user cannot run `kubectl`.
+Start in the Subimage UI: **Settings** > **Outposts** (`/settings/outposts`) lists every registered outpost with its hostname, Online/Offline status, last-seen time, and outpost version (flagged when outdated). The **Logs** button streams that outpost's logs without cluster access, which is the fastest check and works even when the user cannot run `kubectl`.
 
 Expect the hostname `<TENANT_ID>-<NAME>-outpost` to appear as Online within a minute or two of install.
 
@@ -312,11 +312,11 @@ docker stop subimage-outpost && docker rm subimage-outpost
 # The user re-runs the prompted docker run command from Step 3 with the new OUTPOST_VERSION.
 ```
 
-Settings → Outposts flags an outdated outpost version next to the hostname, which is the signal to run this.
+Settings > Outposts flags an outdated outpost version next to the hostname, which is the signal to run this.
 
 ## Troubleshooting
 
-- **Container exits immediately**: usually an invalid `TAILSCALE_AUTHKEY` or a missing `TENANT_ID`. Check the logs, then re-reveal the key at Settings → Outposts and compare it character for character; the key is stable, so a mismatch means a copy error, not a rotation. On Docker, also confirm `?ephemeral=true` is present.
+- **Container exits immediately**: usually an invalid `TAILSCALE_AUTHKEY` or a missing `TENANT_ID`. Check the logs, then re-reveal the key at Settings > Outposts and compare it character for character; the key is stable, so a mismatch means a copy error, not a rotation. On Docker, also confirm `?ephemeral=true` is present.
 - **`helm install` fails with `can't evaluate field secret in type interface {}`**: the values file uses `outpost.authKey: "<key>"` instead of `outpost.authKey.value`.
 - **Outpost connects but module sync fails**: the `PROXY_TARGET` URL is wrong or unreachable from the outpost container. Verify with `docker exec subimage-outpost curl -v <PROXY_TARGET>` (or `kubectl exec -n subimage-outpost`).
 - **Kubernetes API returns 403 through the outpost**: reachability is fine, authorization is not. Check the RBAC half for your path (see Step 5).
