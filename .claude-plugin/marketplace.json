@@ -13,7 +13,7 @@
 		{
 			"name": "subimage-setup",
 			"description": "Onboard cloud and SaaS data sources into Subimage from your IaC or CLI environment (AWS, GCP, Azure, GitHub, Kubernetes outpost). Terraform / CloudFormation / Helm / aws-cli / gcloud / az / gh paths.",
-			"version": "0.2.4",
+			"version": "0.2.5",
 			"source": "./plugins/subimage-setup",
 			"author": {
 				"name": "Subimage",
