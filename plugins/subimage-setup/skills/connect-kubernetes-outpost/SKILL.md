@@ -190,8 +190,8 @@ resource "helm_release" "subimage_outpost" {
       verifyTls        = var.subimage_verify_tls
       workloadIdentity = { clientId = var.subimage_outpost_client_id }
     }
-    namespace      = { name = "subimage-outpost" }
-    serviceAccount = { name = "subimage-outpost" }
+    namespace      = { name = var.subimage_outpost_namespace }       # <NAMESPACE> from the identity's subject
+    serviceAccount = { name = var.subimage_outpost_service_account } # <SERVICE_ACCOUNT> from the identity's subject
   })]
 }
 ```
@@ -225,6 +225,8 @@ docker pull ghcr.io/subimagesec/subimage-outpost:${OUTPOST_VERSION}
 ```
 
 The parentheses run the prompt and `docker run` as one command in a subshell, so the user's shell keeps no copy of the key. The running container does hold it in its environment, which the outpost needs to reconnect; anyone who can `docker inspect` the container can read it. `-e TAILSCALE_AUTHKEY` with no value passes the variable through, so the key never appears on the command line. `?ephemeral=true` is mandatory here: nothing appends it on the Docker path. On ECS, Cloud Run, or another runtime, inject `TAILSCALE_AUTHKEY` from that platform's secret store instead.
+
+With a workload identity on EC2 or ECS, the container needs no key. Copy the `docker run` command from the identity's **Set up** in Subimage: it sets `TAILSCALE_CLIENT_ID` and `TAILSCALE_AUDIENCE` instead of `TAILSCALE_AUTHKEY`. The instance or task role needs `sts:GetWebIdentityToken` for the identity's audience, and **Set up** shows that policy. The outpost fetches its token from the instance metadata service, so with Docker's default bridge network on EC2, run the container with `--network host` or set the instance's metadata hop limit to 2. On ECS, set `AWS_REGION` or `AWS_DEFAULT_REGION` on the task.
 
 Optional env vars:
 
