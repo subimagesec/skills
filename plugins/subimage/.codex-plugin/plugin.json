@@ -1,6 +1,6 @@
 {
 	"name": "subimage",
-	"version": "0.3.1",
+	"version": "0.3.2",
 	"description": "Operator workflows over your Subimage security graph: triage findings, investigate CVEs, trace package origin, audit IAM privilege, investigate containers and clusters, resolve IP/domain ownership, explain public exposure causes, review attack paths, audit Subimage coverage, build Cypher queries, author tenant-local custom rules, and identify Infrastructure-as-Code repositories.",
 	"author": {
 		"name": "Subimage",
@@ -43,8 +43,8 @@
 		"privacyPolicyURL": "https://www.subimage.io/trust/privacy/",
 		"termsOfServiceURL": "https://www.subimage.io/trust/terms/",
 		"brandColor": "#008CFF",
-		"logo": "./assets/icon.png",
-		"composerIcon": "./assets/icon.png",
+		"logo": "./.claude-plugin/icon.png",
+		"composerIcon": "./.claude-plugin/icon.png",
 		"defaultPrompt": [
 			"Triage new Subimage findings.",
 			"Investigate a CVE in Subimage.",
