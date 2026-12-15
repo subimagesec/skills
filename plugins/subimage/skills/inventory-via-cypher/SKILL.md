@@ -167,7 +167,7 @@ provider was renamed, which is why `:GKECluster` carries no `GCP` prefix.
 | Okta users | `:OktaUser` | `:UserAccount` |
 | SentinelOne findings | `:S1AppFinding` | `:CVE` |
 | GuardDuty findings | `:AWSGuardDutyFinding` | `:SecurityIssue` |
-| Inspector findings | `:AWSInspectorFinding` | `:CVE` when `type` is `PACKAGE_VULNERABILITY`, `:SecurityIssue` when `NETWORK_REACHABILITY` |
+| Inspector findings | `:AWSInspectorFindingContent`, reached from each resource's findings node (see the native-label traps) | `:SecurityIssue` when `type` is `NETWORK_REACHABILITY`; a package vulnerability's CVE is the linked `:AWSInspectorVulnerability` |
 | Dependabot alerts | `:GitHubDependabotAlert` | `:SecurityIssue`, plus `:CVE` when it has one |
 | Semgrep findings | `:SemgrepSCAFinding` (dependencies), `:SemgrepSASTFinding` (code), `:SemgrepAISASTFinding` (AI code review), `:SemgrepSecretsFinding` (secrets) | `:CVE` on SCA findings with `has_cve = 'true'`, `:SecurityIssue` on the rest |
 
@@ -187,8 +187,8 @@ every provider:
   (`is_kev`, `base_score`), as for any `:CVE` finding.
 - `:AWSGuardDutyFinding`: `title`, `type`, `severity` (numeric),
   `severity_label`.
-- `:AWSInspectorFinding`: `name`, `type`, `severity`, `status`, `cve_id`,
-  `fixavailable`, `exploitavailable`.
+- `:AWSInspectorFindingContent`: `name`, `type`, `severity`, `status`,
+  `cve_id`, `fixavailable`, `exploitavailable`.
 - `:GitHubDependabotAlert`: `state`, `severity`.
 - Semgrep findings: `severity` on every kind. SCA, SAST and AI SAST findings
   also have `triage_status` and `fix_status`; `:SemgrepSecretsFinding` has
@@ -214,10 +214,44 @@ Native-label traps:
   means all four labels:
   `MATCH (n:SemgrepSCAFinding|SemgrepSASTFinding|SemgrepAISASTFinding|SemgrepSecretsFinding)`.
 - GuardDuty and Inspector findings belong to the account they are in through
-  `MEMBER`: `(:AWSAccount)-[:MEMBER]->(n:AWSGuardDutyFinding)`. Their `RESOURCE`
-  edge points at the account that collected them, which for a delegated
-  administrator holds every member's findings, so the `:Tenant` scoping rule
-  below would return the wrong account's.
+  `MEMBER`: `(:AWSAccount)-[:MEMBER]->(n:AWSGuardDutyFinding)`, and for
+  Inspector `(:AWSAccount)-[:MEMBER]->(h)` on the resource's findings node. Their
+  `RESOURCE` edge points at the account that collected them, which for a
+  delegated administrator holds every member's findings, so the `:Tenant`
+  scoping rule below would return the wrong account's.
+- Inspector findings are not one node per finding. Never query
+  `:AWSInspectorFinding`: Cartography does not write it, so it holds nothing
+  current. A finding that several resources share is one
+  `:AWSInspectorFindingContent`. Each scanned resource has
+  a findings node (`:AWSInspectorInstanceFindings` for EC2,
+  `:AWSInspectorImageFindings` for ECR, `:AWSInspectorFunctionFindings` for
+  Lambda) that `AFFECTS` the resource and reaches its findings through one set:
+
+  ```cypher
+  MATCH (h)-[:HAS_FINDING_SET]->(:AWSInspectorFindingSet)-[:CONTAINS]->(f:AWSInspectorFindingContent)
+  WHERE h:AWSInspectorInstanceFindings OR h:AWSInspectorImageFindings OR h:AWSInspectorFunctionFindings
+  RETURN f.type AS type, f.severity AS severity, count(*) AS findings, count(DISTINCT f) AS distinct_findings
+  ORDER BY findings DESC
+  ```
+
+  When a finding was first or last seen depends on the resource, so it is on the
+  `HAS_FINDING_SET` edge: `first_observed_at_ms` and `last_observed_at_ms` are
+  lists in epoch milliseconds, and entry k belongs to the set's `content_ids[k]`.
+  For "recent" findings, filter and sort the slots first, then look up only the
+  contents you keep:
+
+  ```cypher
+  MATCH (h)-[r:HAS_FINDING_SET]->(s:AWSInspectorFindingSet)
+  WHERE h:AWSInspectorInstanceFindings OR h:AWSInspectorImageFindings OR h:AWSInspectorFunctionFindings
+  UNWIND range(0, size(r.first_observed_at_ms) - 1) AS k
+  WITH h, r.first_observed_at_ms[k] AS first_seen, s.content_ids[k] AS content_id
+  WHERE first_seen >= datetime().epochMillis - 7 * 86400000
+  WITH h, first_seen, content_id ORDER BY first_seen DESC LIMIT 100
+  MATCH (f:AWSInspectorFindingContent {id: content_id})
+  MATCH (h)-[:AFFECTS]->(res)
+  RETURN f.name AS finding, f.severity AS severity, res.id AS resource,
+         datetime({epochMillis: first_seen}) AS first_seen
+  ```
 - A security tool's findings are not Signals. Their `status` and `severity` are
   the tool's own vocabulary, so filter on its values (a SentinelOne `severity`
   of `'CRITICAL'`, a Dependabot `state` of `'open'`), not on
