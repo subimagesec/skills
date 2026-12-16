@@ -71,8 +71,8 @@ After mapping, `detected_modules` is the **set of Subimage module slugs** the re
 
 **Other repo signals** (weaker, but useful when the repo has no Terraform):
 
-- **Kubernetes YAML, Helm charts, or Kustomize overlays:** a `*.yaml` or `*.yml` file with a top-level `kind:` line naming a Kubernetes workload or resource (`Deployment`, `StatefulSet`, `DaemonSet`, `Job`, `CronJob`, `Service`, `Ingress`, `ConfigMap`, `Namespace`, `ServiceAccount`, `Role`, `ClusterRole`, and similar), or a `Chart.yaml` or `kustomization.yaml` file outside vendored dependency folders. A handful of hits is enough.
-- **Git hosting:** the host name of each of the repo's remote URLs. Keep only the host: drop the scheme, any `user:secret@` prefix, and the path.
+- **Kubernetes YAML, Helm charts, or Kustomize overlays:** a `*.yaml` or `*.yml` file with a top-level `kind:` line whose value is exactly one of `Deployment`, `StatefulSet`, `DaemonSet`, `ReplicaSet`, `Job`, `CronJob`, `Pod`, `Service`, `Ingress`, `ConfigMap`, `Secret`, `Namespace`, `ServiceAccount`, `Role`, `RoleBinding`, `ClusterRole`, `ClusterRoleBinding`, `NetworkPolicy`, `PersistentVolumeClaim`, or `HorizontalPodAutoscaler`, or a `Chart.yaml` or `kustomization.yaml` file outside vendored dependency folders. Other `kind:` values, such as a Backstage `Component`, are not Kubernetes. A handful of hits is enough.
+- **Git hosting:** the host name of each of the repo's remote URLs. Keep only the host: drop the scheme, any `user@` or `user:secret@` prefix (as in `git@HOST:org/repo`), and the path.
 
 A Kubernetes hit adds `kubernetes`. A GitHub remote (cloud or Enterprise) adds `github`; a GitLab remote (cloud or self-hosted) adds `gitlab`.
 

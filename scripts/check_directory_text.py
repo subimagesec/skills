@@ -8,7 +8,7 @@ at most five files per refusal, so a miss costs a full review round. This
 script approximates it locally so a pull request fails instead.
 
 Web addresses are allowed in the plugin's top-level README, which the
-directory exempts. JSON manifests are skipped: their link fields are allowed.
+directory exempts, and in JSON manifests, whose link fields are allowed.
 """
 
 import re
@@ -23,7 +23,7 @@ RULES: dict[str, re.Pattern[str]] = {
         r"\b(un)?install(s|ing|ation)?\b|\b(claude|codex) plugin\b|\bmarketplace (add|update|upgrade)\b",
         re.I,
     ),
-    "shell code block": re.compile(r"^```(bash|sh|shell|zsh|console)\b", re.M),
+    "shell code block": re.compile(r"^ {0,3}(```|~~~)(bash|sh|shell|zsh|console)\b", re.M),
     "shell or download command": re.compile(
         r"\b(curl|wget|kubectl|sudo|brew|download(s|ed|ing)?)\b|\bgit (clone|remote)\b", re.I
     ),
@@ -41,7 +41,9 @@ RULES: dict[str, re.Pattern[str]] = {
         re.I,
     ),
     "web address": re.compile(
-        r"https?://|\b[\w.+-]+@[\w-]+\.[a-z]{2,}\b|\b[a-z0-9-]+\.(com|io|org|net|dev|ai|co)\b", re.I
+        r"https?://|\bwww\.|\b[\w.+-]+@[\w-]+\.[a-z]{2,}\b"
+        r"|\b[a-z0-9-]+\.(com|io|org|net|dev|ai|co|app|cloud|sh|me|gov|edu|us|uk|info|tech|xyz|so)\b",
+        re.I,
     ),
 }
 
@@ -49,13 +51,16 @@ RULES: dict[str, re.Pattern[str]] = {
 def check(plugin: Path) -> list[str]:
     problems = []
     for path in sorted(plugin.rglob("*")):
-        if not path.is_file() or path.suffix in {".json", ".png"}:
+        if not path.is_file():
+            continue
+        try:
+            text = path.read_text(encoding="utf-8")
+        except UnicodeDecodeError:
             continue
         rel = path.relative_to(plugin)
-        top_level_readme = rel == Path("README.md")
-        text = path.read_text(encoding="utf-8")
+        urls_allowed = rel == Path("README.md") or path.suffix == ".json"
         for rule, pattern in RULES.items():
-            if rule == "web address" and top_level_readme:
+            if rule == "web address" and urls_allowed:
                 continue
             for match in pattern.finditer(text):
                 line = text.count("\n", 0, match.start()) + 1

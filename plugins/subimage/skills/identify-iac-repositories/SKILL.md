@@ -210,7 +210,7 @@ SKIP 0 LIMIT 100
 Strong `cloud_infrastructure` actions: `hashicorp/setup-terraform`, OpenTofu or
 Terragrunt actions, `pulumi/actions`, CloudFormation actions, ARM or Bicep actions.
 Strong `kubernetes_configuration` actions: Helm and chart-releaser actions,
-Kustomize, Kubernetes deploy actions, Argo CD or Flux. Deployment-only signals (not IaC
+Kustomize, actions that apply Kubernetes YAML, Argo CD or Flux. Deployment-only signals (not IaC
 on their own): the AWS sign-in and ECR login actions from `aws-actions`, Azure or GCP
 login, container image build and push, `permissions_id_token = "write"`.
 

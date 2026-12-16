@@ -23,7 +23,7 @@ Operator workflows over the [Subimage](https://subimage.io) MCP server. Each ski
 
 ## What it runs and connects to
 
-- **One remote MCP server:** `https://app.subimage.io/mcp` over streamable HTTP, declared in [`mcp/claude.json`](./mcp/claude.json). The plugin ships no scripts and runs nothing on your machine.
+- **One remote MCP server:** `https://app.subimage.io/mcp` over streamable HTTP, declared in [`mcp/claude.json`](./mcp/claude.json). The plugin ships no scripts or executables. Skills read local files only through the client's own file tools, as described below.
 - **Sign-in is OAuth in the browser.** The plugin stores no secrets and passes nothing from your local environment to the server.
 - **Local reads stay in the current project.** `improve-subimage-coverage` reads infrastructure code, dependency declarations, and the repo's remote host names in the working directory to detect providers. `investigate-package` searches the project's dependency declarations and container build files. Neither reads anything outside the working directory.
 - **Other skills use the MCP server.** `investigate-cve` may also use the client's web search and page-reading tools, when it has them, for optional public-advisory enrichment (NVD, vendor advisories, exploit trackers).
