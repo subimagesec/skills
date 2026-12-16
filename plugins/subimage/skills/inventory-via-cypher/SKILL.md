@@ -225,12 +225,17 @@ Native-label traps:
   `:AWSInspectorFindingContent`. Each scanned resource has
   a findings node (`:AWSInspectorInstanceFindings` for EC2,
   `:AWSInspectorImageFindings` for ECR, `:AWSInspectorFunctionFindings` for
-  Lambda) that `AFFECTS` the resource and reaches its findings through one set:
+  Lambda) that `AFFECTS` the resource and reaches its findings through one set.
+  Match that set on `s.id = h.finding_set_id`: until cleanup runs, a resource
+  whose findings changed also keeps its previous set. A content that two of a
+  resource's findings report sits in two slots, so count slots
+  (`size(c.slots)` on `CONTAINS`), not contents:
 
   ```cypher
-  MATCH (h)-[:HAS_FINDING_SET]->(:AWSInspectorFindingSet)-[:CONTAINS]->(f:AWSInspectorFindingContent)
-  WHERE h:AWSInspectorInstanceFindings OR h:AWSInspectorImageFindings OR h:AWSInspectorFunctionFindings
-  RETURN f.type AS type, f.severity AS severity, count(*) AS findings, count(DISTINCT f) AS distinct_findings
+  MATCH (h)-[:HAS_FINDING_SET]->(s:AWSInspectorFindingSet)-[c:CONTAINS]->(f:AWSInspectorFindingContent)
+  WHERE (h:AWSInspectorInstanceFindings OR h:AWSInspectorImageFindings OR h:AWSInspectorFunctionFindings)
+    AND s.id = h.finding_set_id
+  RETURN f.type AS type, f.severity AS severity, sum(size(c.slots)) AS findings, count(DISTINCT f) AS distinct_findings
   ORDER BY findings DESC
   ```
 
@@ -238,18 +243,20 @@ Native-label traps:
   `HAS_FINDING_SET` edge: `first_observed_at_ms` and `last_observed_at_ms` are
   lists in epoch milliseconds, and entry k belongs to the set's `content_ids[k]`.
   For "recent" findings, filter and sort the slots first, then look up only the
-  contents you keep:
+  contents you keep. Inspector can report a resource that the last sync has not
+  written yet, so read `AFFECTS` with `OPTIONAL MATCH`:
 
   ```cypher
   MATCH (h)-[r:HAS_FINDING_SET]->(s:AWSInspectorFindingSet)
-  WHERE h:AWSInspectorInstanceFindings OR h:AWSInspectorImageFindings OR h:AWSInspectorFunctionFindings
+  WHERE (h:AWSInspectorInstanceFindings OR h:AWSInspectorImageFindings OR h:AWSInspectorFunctionFindings)
+    AND s.id = h.finding_set_id
   UNWIND range(0, size(r.first_observed_at_ms) - 1) AS k
   WITH h, r.first_observed_at_ms[k] AS first_seen, s.content_ids[k] AS content_id
   WHERE first_seen >= datetime().epochMillis - 7 * 86400000
   WITH h, first_seen, content_id ORDER BY first_seen DESC LIMIT 100
   MATCH (f:AWSInspectorFindingContent {id: content_id})
-  MATCH (h)-[:AFFECTS]->(res)
-  RETURN f.name AS finding, f.severity AS severity, res.id AS resource,
+  OPTIONAL MATCH (h)-[:AFFECTS]->(res)
+  RETURN f.id AS finding_id, f.name AS finding, f.severity AS severity, coalesce(res.id, h.id) AS resource,
          datetime({epochMillis: first_seen}) AS first_seen
   ```
 - A security tool's findings are not Signals. Their `status` and `severity` are
