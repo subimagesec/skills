@@ -43,8 +43,6 @@
 		"privacyPolicyURL": "https://www.subimage.io/trust/privacy/",
 		"termsOfServiceURL": "https://www.subimage.io/trust/terms/",
 		"brandColor": "#008CFF",
-		"logo": "./.claude-plugin/icon.png",
-		"composerIcon": "./.claude-plugin/icon.png",
 		"defaultPrompt": [
 			"Triage new Subimage findings.",
 			"Investigate a CVE in Subimage.",

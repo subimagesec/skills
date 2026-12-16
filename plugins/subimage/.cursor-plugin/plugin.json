@@ -32,7 +32,6 @@
 		"terraform",
 		"infrastructure-as-code"
 	],
-	"logo": ".claude-plugin/icon.png",
 	"skills": "./skills/",
 	"mcpServers": "./mcp/cursor.json"
 }
