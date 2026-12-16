@@ -17,7 +17,7 @@ One skill, three investigation modes over container/Kubernetes data in the Subim
 
 ✅ User pastes an image reference and asks where it runs / what's wrong with it → **Mode 1**.
 ✅ "What's exposed in cluster X?" / "audit the attack surface of this EKS cluster" → **Mode 2**.
-✅ "The chatbot says cluster X has N nodes but kubectl shows fewer" → **Mode 3**.
+✅ "The chatbot says cluster X has N nodes but the cluster's own node list shows fewer" → **Mode 3**.
 
 ❌ A single CVE across the whole environment → `subimage:investigate-cve`.
 ❌ An attack path from a workload → `subimage:review-attack-path`.
@@ -48,7 +48,7 @@ Run the § Image Provenance queries from the templates, threading the resolved `
 1. **Resolve the image node**: by digest, exact tag URI, or fuzzy partial match. If several images match, list them and ask which (or report all if fewer than ~5).
 2. **Registry repository**: ECR / GCP Artifact Registry / GitLab.
 3. **Running workloads**: Containers (`state = 'running'`) → Pod → Service for cluster-backed providers, or Container → Service directly for serverless (Cloud Run); plus Functions.
-4. **Source origin**: `PACKAGED_FROM` → GitHub repo + Dockerfile path.
+4. **Source origin**: `PACKAGED_FROM` → GitHub repo + container build file path.
 5. **Vulnerabilities**: `:VulnerabilitySignal:Signal` affecting the image, via the Step 5 CVE template. The template returns both open and accepted rows, so bucket them by the `status` column: an accepted CVE is one a human signed off on, and folding it into the open count overstates the backlog. Omit the `+<n> accepted` clause when there are none.
 
 ### Mode 2: Cluster exposure
@@ -70,7 +70,7 @@ In-chat report (no file output). Tag resources with `[[entity:<Label>:<id>|<name
 - identity: digest <…>, tags <…>
 - registry: [[entity:AWSECRRepository:<id>|<name>]]
 - running workloads: [[entity:Container:<id>|<name>]] in pod <…> / service <…> (+<rest>)
-- source: [[entity:GitHubRepository:<id>|<org/repo>]] (Dockerfile <path>)
+- source: [[entity:GitHubRepository:<id>|<org/repo>]] (build file <path>)
 - vulns: <n> open CVEs (<n> critical, <n> high)<, +<n> accepted>; top: <CVE> (CVSS <x>, KEV <y/n>)
 
 ## (Mode 2) Cluster exposure

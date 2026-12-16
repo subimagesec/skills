@@ -9,7 +9,7 @@ description: Audit the current repo for cloud / SaaS providers that are NOT yet 
 
 Three passes:
 
-1. **Detect** which providers the current repo touches (Terraform providers, Kubernetes manifests, git remote hosts, package manifests), then ask the user about providers the repo does not show.
+1. **Detect** which providers the current repo touches (Terraform providers, Kubernetes YAML, repository remote hosts, dependency declarations), then ask the user about providers the repo does not show.
 2. **Cross-reference** with `subimageListModules` to compute coverage gaps and link them to the right setup skill.
 3. **Inspect** the security rules that have findings: list them directly, group by tag, and surface the top actionable ones, prioritizing tags whose resources come from a recently-detected or newly-enabled provider.
 
@@ -31,7 +31,7 @@ This is the bridge between IaC reality and Subimage observability. Most other sk
 
 ## What it reads
 
-Detection reads only files inside the current repo and the host names of its git remotes. It does not open home-directory CLI configs, kubeconfig files, cloud credential files, environment variables, or CLI sign-in state. When the repo does not show a provider, the skill asks the user. Nothing from the repo is sent to Subimage: the only Subimage calls are the MCP tools above, and they carry module slugs and rule IDs.
+Detection reads only files inside the current repo and the host names of its git remotes. It reads nothing outside the working directory, including local CLI sign-in state. When the repo does not show a provider, the skill asks the user. Nothing from the repo is sent to Subimage: the only Subimage calls are the MCP tools above, and they carry module slugs and rule IDs.
 
 ## Workflow
 
@@ -43,11 +43,7 @@ Build a set `detected_providers` of raw Terraform provider names from these sign
 
 **Terraform providers** (strongest signal):
 
-```bash
-grep -rEho 'provider[[:space:]]+"(aws|google|azurerm|github|kubernetes|okta|cloudflare|tailscale|datadog|gitlab|slack|pagerduty|sentry|cloudflare|snowflake|vercel|railway|sentinelone|crowdstrike)"' \
-  --include='*.tf' . 2>/dev/null \
-  | sort -u
-```
+Search every `*.tf` file in the repo for `provider "<name>"` blocks that name a provider in the table below, and collect the distinct names.
 
 Normalize each Terraform provider name to the matching Subimage module slug **before any diff**; the raw provider names and the module slugs are not the same vocabulary (`google` ≠ `gcp`, `azurerm` ≠ `azure`). Apply this map:
 
@@ -75,25 +71,17 @@ After mapping, `detected_modules` is the **set of Subimage module slugs** the re
 
 **Other repo signals** (weaker, but useful when the repo has no Terraform):
 
-```bash
-# Kubernetes manifests, Helm charts, or Kustomize overlays
-grep -rlE '^kind:[[:space:]]*(Deployment|StatefulSet|DaemonSet|ReplicaSet|Job|CronJob|Pod|Service|Ingress|ConfigMap|Secret|Namespace|ServiceAccount|Role|RoleBinding|ClusterRole|ClusterRoleBinding|NetworkPolicy|PersistentVolumeClaim|HorizontalPodAutoscaler)[[:space:]]*$' \
-  --include='*.yaml' --include='*.yml' . 2>/dev/null | head -5
-find . \( -name Chart.yaml -o -name kustomization.yaml \) -not -path '*/node_modules/*' | head -5
+- **Kubernetes YAML, Helm charts, or Kustomize overlays:** a `*.yaml` or `*.yml` file with a top-level `kind:` line whose value is exactly one of `Deployment`, `StatefulSet`, `DaemonSet`, `ReplicaSet`, `Job`, `CronJob`, `Pod`, `Service`, `Ingress`, `ConfigMap`, `Secret`, `Namespace`, `ServiceAccount`, `Role`, `RoleBinding`, `ClusterRole`, `ClusterRoleBinding`, `NetworkPolicy`, `PersistentVolumeClaim`, or `HorizontalPodAutoscaler`, or a `Chart.yaml` or `kustomization.yaml` file outside vendored dependency folders. Other `kind:` values, such as a Backstage `Component`, are not Kubernetes. A handful of hits is enough.
+- **Git hosting:** the host name of each of the repo's remote URLs. Keep only the host: drop the scheme, any `user@` or `user:secret@` prefix (as in `git@HOST:org/repo`), and the path.
 
-# Git hosting: host names only, with any user:token@ prefix stripped from the URL
-git remote -v 2>/dev/null | awk '{print $2}' \
-  | sed -E 's#^[a-z+]+://##; s#^.*@##; s#[:/].*##' | sort -u
-```
+A Kubernetes hit adds `kubernetes`. A GitHub remote (cloud or Enterprise) adds `github`; a GitLab remote (cloud or self-hosted) adds `gitlab`.
 
-A Kubernetes hit adds `kubernetes`. A `github.com` or GitHub Enterprise remote adds `github`; a `gitlab.com` or self-hosted GitLab remote adds `gitlab`.
+**Dependency signals** (optional, only if the repo declares application dependencies):
 
-**Manifest signals** (optional, only if there are package manifests in the repo):
+- Node dependencies such as `@slack/web-api`, `octokit`, or `@datadog/...` → reinforce those providers.
+- Python dependencies such as `boto3`, `google-cloud-*`, or `azure-mgmt-*` → reinforce cloud providers.
 
-- `package.json` deps containing `@slack/web-api`, `octokit`, `@datadog/...` → reinforces those providers.
-- `requirements.txt` / `pyproject.toml` containing `boto3`, `google-cloud-*`, `azure-mgmt-*` → reinforces cloud providers.
-
-Treat manifest hits as additive but lower-confidence than Terraform providers.
+Treat dependency hits as additive but lower-confidence than Terraform providers.
 
 **Ask the user** about what the repo does not show. Teams often define AWS in one repo and GitHub or Okta in another, or run clusters this repo never mentions. Ask once:
 
@@ -118,7 +106,7 @@ Both sides are Subimage module slugs after step 1's normalization. If you skippe
 For each gap, classify:
 
 - **Tier 1 (skill exists)**: `aws`, `gcp`, `azure`, `github`, `kubernetes` (use `connect-kubernetes-outpost` when the cluster API is private), `declarative_schema`. Link directly to the matching `subimage-setup:connect-<module>` skill (loaded by the Subimage marketplace plugin).
-- **Tier 2 (no skill yet)**: any other module Subimage supports. Link to `https://docs.subimage.io/docs/modules/<module>`.
+- **Tier 2 (no skill yet)**: any other module Subimage supports. Point the user to that module's setup page in the Subimage docs.
 - **No Subimage module**: e.g. `datadog`. Note it without a link.
 
 Also note the inverse: modules enabled in Subimage that you do NOT see in the repo. Usually fine (they may be wired elsewhere), but worth flagging if it is something the user clearly does not own anymore.
@@ -219,8 +207,8 @@ Do not auto-load. The user opts in.
 
 ## Anti-patterns
 
-- Probing the local machine to detect providers: home-directory CLI config, kubeconfig contexts, CLI sign-in state, or environment variables. Read the repo and ask the user instead.
-- Treating manifest hits as authoritative. `boto3` in a requirements file does not mean AWS is in production; Terraform `provider "aws"` does.
+- Probing anything outside the repo to detect providers, such as files in the home directory or local CLI sign-in state. Read the repo and ask the user instead.
+- Treating dependency hits as authoritative. `boto3` in a Python dependency list does not mean AWS is in production; Terraform `provider "aws"` does.
 - Recommending modules Subimage does not support. Only Tier 1 / Tier 2 modules. Note unsupported providers without linking.
 - Generating a wall of findings. Top 5 is the budget; deeper goes into `subimage:triage-new-findings`.
 - Pivoting into actually configuring a module from this skill. Hand off.

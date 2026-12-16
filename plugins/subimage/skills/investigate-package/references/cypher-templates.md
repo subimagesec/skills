@@ -113,7 +113,7 @@ LIMIT 10
 
 ## Layer history
 
-Use this to inspect the Docker history entry for the layer. The history text usually shows whether the layer came from a parent runtime image, package-manager install, or app build command.
+Use this to inspect the image history entry for the layer. The history text usually shows whether the layer came from a parent runtime image, an OS or language package step, or an app build step.
 
 ```cypher
 MATCH (i:Image)

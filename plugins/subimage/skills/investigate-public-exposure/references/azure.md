@@ -5,10 +5,10 @@ Schema-validate before running. Azure Firewall topology alone is not proof that 
 ## Load balancer, VM, and NSG exposure
 
 ```cypher
-MATCH (lb:AzureLoadBalancer:LoadBalancer)-[:CONTAINS]->(frontend:AzureLoadBalancerFrontendIPConfiguration)-[:ASSOCIATED_WITH]->(pip:AzurePublicIPAddress)
+MATCH (lb:AzureLoadBalancer:LoadBalancer)-[:CONTAINS]->(frontend:AzureLoadBalancerFrontendIPConfiguration)-[:ASSOCIATED_WITH]->(pubip:AzurePublicIPAddress)
 WHERE lb.id = $value
    OR lb.name = $value
-   OR pip.ip_address = $value
+   OR pubip.ip_address = $value
 OPTIONAL MATCH (lb)-[:CONTAINS]->(pool:AzureLoadBalancerBackendPool)-[:ROUTES_TO]->(nic:AzureNetworkInterface)-[:ATTACHED_TO]->(vm:AzureVirtualMachine)
 OPTIONAL MATCH (lb)-[r_expose:EXPOSE]->(exposed_target)
 RETURN lb.id AS load_balancer_id,
@@ -16,8 +16,8 @@ RETURN lb.id AS load_balancer_id,
        lb.exposed_internet AS load_balancer_exposed_internet,
        lb.exposed_internet_type AS load_balancer_exposed_internet_type,
        frontend.id AS frontend_id,
-       pip.id AS public_ip_id,
-       pip.ip_address AS public_ip_address,
+       pubip.id AS public_ip_id,
+       pubip.ip_address AS public_ip_address,
        pool.id AS backend_pool_id,
        nic.id AS network_interface_id,
        vm.id AS vm_id,
@@ -31,10 +31,10 @@ LIMIT 100
 ```
 
 ```cypher
-MATCH (vm:AzureVirtualMachine)<-[:ATTACHED_TO]-(nic:AzureNetworkInterface)-[:ASSOCIATED_WITH]->(pip:AzurePublicIPAddress)
+MATCH (vm:AzureVirtualMachine)<-[:ATTACHED_TO]-(nic:AzureNetworkInterface)-[:ASSOCIATED_WITH]->(pubip:AzurePublicIPAddress)
 WHERE vm.id = $value
    OR vm.name = $value
-   OR pip.ip_address = $value
+   OR pubip.ip_address = $value
 CALL {
   WITH nic
   MATCH (nic)-[:ASSOCIATED_WITH]->(nsg:AzureNetworkSecurityGroup)<-[:MEMBER_OF_AZURE_NSG]-(rule:AzureNetworkSecurityRule:IpPermissionInbound)
@@ -44,7 +44,7 @@ CALL {
   MATCH (nic)-[:ATTACHED_TO]->(:AzureSubnet)-[:ASSOCIATED_WITH]->(nsg:AzureNetworkSecurityGroup)<-[:MEMBER_OF_AZURE_NSG]-(rule:AzureNetworkSecurityRule:IpPermissionInbound)
   RETURN 'subnet' AS nsg_scope, nsg, rule
 }
-WITH vm, nic, pip, nsg_scope, nsg, rule
+WITH vm, nic, pubip, nsg_scope, nsg, rule
 WHERE rule.access = 'Allow'
   AND rule.direction = 'Inbound'
   AND (
@@ -58,8 +58,8 @@ RETURN vm.id AS vm_id,
        vm.exposed_internet AS exposed_internet,
        vm.exposed_internet_type AS exposed_internet_type,
        nic.id AS network_interface_id,
-       pip.id AS public_ip_id,
-       pip.ip_address AS public_ip_address,
+       pubip.id AS public_ip_id,
+       pubip.ip_address AS public_ip_address,
        nsg_scope AS nsg_scope,
        nsg.id AS nsg_id,
        nsg.name AS nsg_name,

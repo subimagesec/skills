@@ -15,7 +15,7 @@ uses `subimageListModules` to decide which searches are even worth running.
 Internal categories (keep them separate; never conflate one for another):
 
 1. `cloud_infrastructure`: Terraform, OpenTofu, Pulumi, CloudFormation, CDK, or Bicep.
-2. `kubernetes_configuration`: Helm, Kustomize, Kubernetes manifests, or GitOps.
+2. `kubernetes_configuration`: Helm, Kustomize, Kubernetes YAML, or GitOps.
 3. `deployment_automation`: cloud authentication and application deployment.
 4. `artifact_build`: application images, packages, and other artifacts.
 
@@ -52,7 +52,7 @@ Never describe a deployment or build repository as IaC without additional eviden
 - Do not add points repeatedly for duplicate workflows or actions.
 - Distinguish absence of evidence from evidence of absence.
 - Never display secret or variable values; use names only.
-- GitHub and GitLab manifest nodes represent dependency manifests. They are not
+- GitHub and GitLab dependency nodes describe application dependencies. They are not
   inventories of IaC files.
 - GitHub secret values and GitLab variable values are not ingested.
 - The graph does not generically model Terraform, OpenTofu, or Pulumi files, plans,
@@ -210,9 +210,9 @@ SKIP 0 LIMIT 100
 Strong `cloud_infrastructure` actions: `hashicorp/setup-terraform`, OpenTofu or
 Terragrunt actions, `pulumi/actions`, CloudFormation actions, ARM or Bicep actions.
 Strong `kubernetes_configuration` actions: Helm and chart-releaser actions,
-Kustomize, kubectl, Argo CD or Flux. Deployment-only signals (not IaC on their own):
-`aws-actions/configure-aws-credentials`, `aws-actions/amazon-ecr-login`, Azure or GCP
-login, Docker build and push, `permissions_id_token = "write"`.
+Kustomize, actions that apply Kubernetes YAML, Argo CD or Flux. Deployment-only signals (not IaC
+on their own): the AWS sign-in and ECR login actions from `aws-actions`, Azure or GCP
+login, container image build and push, `permissions_id_token = "write"`.
 
 **Observed AWS role use.**
 
@@ -251,7 +251,7 @@ SKIP 0 LIMIT 100
 ```
 
 Names such as `TF_*`, `TERRAFORM_*`, `AWS_*`, `ARM_*`, `AZURE_*`, `GOOGLE_*`,
-`KUBECONFIG`, and `HELM_*` are supporting signals only. Never display their values.
+`KUBE*`, and `HELM_*` are supporting signals only. Never display their values.
 
 ### Step 7: GitLab (module `gitlab`)
 
@@ -375,7 +375,7 @@ SKIP 0 LIMIT 100
 Producing images usually indicates `artifact_build` or an application repo. It is not
 definitive: a monorepo can also contain IaC. Do not treat these as direct evidence:
 workflow count; environments alone; branches or commit activity; secrets or variables
-alone; GitHub Pages; Docker build and push; `AWSCloudFormationStack` without source
+alone; GitHub Pages; container image build and push; `AWSCloudFormationStack` without source
 attribution; Kubernetes runtime state without repository provenance.
 
 ### Step 11: Score, rank, and present
@@ -407,7 +407,7 @@ Use the score as an explanation aid, not a statistical truth:
 | Kubernetes | Helm, Kustomize, or GitOps action/configuration | +25 for `kubernetes_configuration` |
 | CI | Explicitly IaC-oriented include or CI image | +20 |
 | Cloud | OIDC role use was actually observed | +15 |
-| Cloud | OIDC permission or credentials action only | +5 |
+| Cloud | OIDC permission or cloud sign-in action only | +5 |
 | Metadata | Name, description, or path explicitly indicates infrastructure | +5 |
 | Secrets | Cloud or IaC variable/secret names | +3, capped at +10 |
 | Counterevidence | Primarily produces application images | -10 |

@@ -1,13 +1,13 @@
 ---
 name: investigate-package
-description: Trace a package or dependency in Subimage from CVE or issue to package node, image, layer history, base-image versus application origin, and practical reachability. Use when the user asks "where does this package come from", "is this from the base image", "is this installed package exploitable", "trace package origin", or "why is package X on this image".
+description: Trace a package or dependency in Subimage from CVE or issue to package node, image, layer history, base-image versus application origin, and practical reachability. Use when the user asks "where does this package come from", "is this from the base image", "is this vulnerable package exploitable", "trace package origin", or "why is package X on this image".
 ---
 
 # Investigate package origin
 
 ## What this does
 
-Answers why a package exists on an image and whether "installed" means "reachable." The workflow ties Subimage's vulnerability/package tools to graph evidence: package node, affected image, exact image layer, layer history, and source repo or lockfile clues.
+Answers why a package exists on an image and whether "present" means "reachable." The workflow ties Subimage's vulnerability/package tools to graph evidence: package node, affected image, exact image layer, layer history, and source repo dependency clues.
 
 ## When to use
 
@@ -33,7 +33,7 @@ Answers why a package exists on an image and whether "installed" means "reachabl
 ## Prerequisites
 
 - Authenticated Subimage MCP server with vulnerability and container image scan data.
-- Local source repo access is optional, but use it when available to check manifests, lockfiles, Dockerfiles, and build scripts.
+- Local source repo access is optional, but use it when available to check dependency declarations, pinned-version files, container build files, and build scripts.
 - All Cypher follows `subimage:build-cypher-query` discipline: validate labels/properties with `subimageGetNodesSchema` or `searchModelQueries` before trusting a template, then run bounded read-only queries with `subimageRunCypher`.
 
 ## Workflow
@@ -102,13 +102,7 @@ Use the result to pin `<PACKAGE_NAME>`, `<PACKAGE_VERSION>`, `<PACKAGE_TYPE>` (t
 
 ### 2. Check application ownership before graph archaeology
 
-If a local repo is available, search the relevant manifest and lockfiles:
-
-```bash
-rg -n '"<PACKAGE_NAME>"|<PACKAGE_NAME>@|<PACKAGE_VERSION>' package.json pnpm-lock.yaml yarn.lock package-lock.json
-```
-
-For non-JavaScript packages, use the closest manifest (`requirements*.txt`, `pyproject.toml`, `go.mod`, `Cargo.lock`, `Gemfile.lock`, OS package install lines, Dockerfile package manager commands). A hit in an app manifest is app-owned evidence. No hit is not proof of base image origin; continue to graph.
+If a local repo is available, search its dependency declarations and pinned-version files for `<PACKAGE_NAME>` and `<PACKAGE_VERSION>`: the files for the package's ecosystem (JavaScript, Python, Go, Rust, Ruby), OS package steps, and package steps in the container build file. A hit in the app's own dependency declarations is app-owned evidence. No hit is not proof of base image origin; continue to graph.
 
 ### 3. Trace package to image and layer
 
@@ -126,30 +120,30 @@ Use the layer relationship pattern returned by `subimageGetNodesSchema`; use `(:
 
 Use this order:
 
-- **Application dependency**: package appears in app manifest/lockfile or in an app `pnpm install`, `npm install`, `pip install`, `go build`, or similar layer.
-- **Base or parent image**: vulnerable package is on an early layer, layer history is a parent image/runtime install step, and the same layer is shared across many images.
-- **Build tooling copied into runtime**: package comes from npm/pnpm/toolchain dependencies, but the runtime image copies those directories or binaries forward.
-- **Scanner-only ambiguity**: graph has the package/finding but no usable layer history or manifest evidence. Say unresolved.
+- **Application dependency**: package appears in the app's dependency declarations or in an app layer whose history adds application dependencies or builds the app.
+- **Base or parent image**: vulnerable package is on an early layer, layer history is a parent image/runtime setup step, and the same layer is shared across many images.
+- **Build tooling copied into runtime**: package comes from build-time toolchain dependencies, but the runtime image copies those directories or binaries forward.
+- **Scanner-only ambiguity**: graph has the package/finding but no usable layer history or repo evidence. Say unresolved.
 
 Only use layer evidence when a CVE/Issue finding or another source ties the package to a layer and that layer is verified as a member of the selected image. `TrivyImageFinding` is shared by vulnerability id, so a `layer_diff_id` that is not present in the selected image is not attribution for that image.
 
 Treat `ImageLayer.history` as supporting evidence, not a classifier:
 
-- A manifest or lockfile hit establishes application ownership even when layer history is unavailable.
-- A verified early, widely shared layer with base-filesystem or runtime-install history supports base/parent origin.
-- A verified app install layer plus matching manifest evidence supports application-dependency origin.
-- A `COPY` layer supports copied build tooling only when the Dockerfile or repository shows the relevant files crossing stages.
+- A hit in the app's dependency declarations establishes application ownership even when layer history is unavailable.
+- A verified early, widely shared layer with base-filesystem or runtime-setup history supports base/parent origin.
+- A verified app dependency layer plus matching repo evidence supports application-dependency origin.
+- A `COPY` layer supports copied build tooling only when the container build file or repository shows the relevant files crossing stages.
 - Metadata-only history (`is_empty`, `WORKDIR`, `ENV`, `USER`, `CMD`, `ENTRYPOINT`, `EXPOSE`, `HEALTHCHECK`) does not introduce filesystem packages.
 
-For a package-only request without manifest evidence or package-to-layer attribution, report origin as unresolved; do not classify an arbitrary image layer.
+For a package-only request without repo evidence or package-to-layer attribution, report origin as unresolved; do not classify an arbitrary image layer.
 
 Use the scanner-representations query only to confirm package presence on the selected image. Report Trivy/Syft disagreement, missing `HAS_LAYER`, or invalid finding-layer membership explicitly; scanner agreement does not by itself establish origin.
 
 ### 5. Assess reachability
 
-Do not equate installed with exploitable. Say:
+Do not equate present with exploitable. Say:
 
-- "Installed" means the package exists in the scanned filesystem.
+- "Present" means the package exists in the scanned filesystem.
 - "Reachable" means a running process loads the vulnerable code path with attacker-controlled input.
 
 Check runtime code for imports, subprocess calls, archive/XML/parsing paths, exposed upload endpoints, CLI execution, and whether the affected files are copied into the runner stage. For DoS CVEs, identify what attacker-controlled input must reach the vulnerable function. If the package is base-image tooling and no runtime path uses it, classify as real package debt with weak reachability.
@@ -167,10 +161,10 @@ Check runtime code for imports, subprocess calls, archive/XML/parsing paths, exp
 
 ## Origin
 - classification: <application dependency | base image | build tooling copied into runtime | unresolved>
-- evidence: <manifest hit, layer index, layer history summary, shared-layer count>
+- evidence: <repo dependency hit, layer index, layer history summary, shared-layer count>
 
 ## Reachability
-- installed: yes/no
+- present on image: yes/no
 - reachable from normal runtime: likely / unlikely / unknown
 - reason: <one or two lines>
 
@@ -181,12 +175,12 @@ Check runtime code for imports, subprocess calls, archive/XML/parsing paths, exp
 ## Verification
 
 - Cite the exact MCP facts used: package purl, image digest, layer diff id, and layer history summary.
-- If you used repo search, cite the file hit or say no manifest hit was found.
+- If you used repo search, cite the file hit or say no repo hit was found.
 - If graph layer history is missing, say package origin is unresolved instead of inferring parent-image origin.
 
 ## Anti-patterns
 
-- Saying "installed means exploitable." Installed is inventory; reachability is data flow into the vulnerable code path.
+- Saying "present means exploitable." Presence is inventory; reachability is data flow into the vulnerable code path.
 - Calling a package "base image" only because the remediation plan says so. Prove it with layer history or say it is inferred from the remediation tool.
 - Trusting `base_image_sources` alone. It can be empty even when layer history clearly shows parent image origin.
 - Running the package neighbor query and stopping there. The layer query is what separates app-owned dependency from parent/runtime tooling.

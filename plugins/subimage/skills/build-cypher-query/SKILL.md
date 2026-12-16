@@ -138,5 +138,5 @@ Simplify before running:
 
 ## References
 
-- Canonical doc: https://docs.subimage.io/docs/agents/connect_via_mcp
+- Canonical doc: the Connect via MCP page in the Subimage docs
 - The MCP tool selection guide is auto-loaded by the first call to `subimageReadMe`; rely on it for tool-to-domain mapping.

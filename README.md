@@ -19,6 +19,13 @@ claude plugin install subimage-setup@subimage
 claude plugin install subimage@subimage
 ```
 
+The `subimage` plugin was called `subimage-mcp` before 0.3.0. The marketplace maps the old name to the new one, so Claude Code moves an existing `subimage-mcp` install to `subimage` after `claude plugin marketplace update subimage`. If the old install stays, switch by hand. These commands use user scope; if you installed at project or local scope, pass that same `--scope` to both:
+
+```bash
+claude plugin uninstall subimage-mcp@subimage
+claude plugin install subimage@subimage
+```
+
 ### Codex
 
 ```bash
@@ -27,6 +34,14 @@ codex
 ```
 
 Then run `/plugins`, select **Subimage Skills**, and install `subimage-setup` and/or `subimage`.
+
+If you installed `subimage` as `subimage-mcp` before 0.3.0, Codex keeps the old plugin enabled next to the new one. Refresh the marketplace, remove the old plugin, and add the new one:
+
+```bash
+codex plugin marketplace upgrade subimage
+codex plugin remove subimage-mcp@subimage
+codex plugin add subimage@subimage
+```
 
 ### Cursor
 
@@ -129,6 +144,7 @@ Each `SKILL.md` follows the [Agent Skills standard](https://agentskills.io), wit
 - Never paste a literal `{{...}}` placeholder. Use `<NAMED_VAR>` and instruct the agent to ask the user for the value if it is not yet known.
 - No em-dashes (`—`) in any markdown. Use `:`, `;`, `,`, or parentheses.
 - Stay under the 500-line / 5,000-token soft limit per `SKILL.md`. If a skill exceeds it, split detailed reference material into a `references/` subdirectory and tell the agent when to load it.
+- Keep `plugins/subimage` free of install steps, shell commands, package manager names, settings or credentials file names, and web addresses outside its `README.md`. The Claude plugin directory refuses a version that has them, and `scripts/check_directory_text.py` fails CI first.
 - Bump the plugin `version` in every manifest (`plugins/<plugin>/.{claude,codex,cursor}-plugin/plugin.json` and `.claude-plugin/marketplace.json` plus `.cursor-plugin/marketplace.json`; the Codex catalog at `.agents/plugins/marketplace.json` has no version) when you change a plugin's skills. Clients cache installed plugins by version, so existing installs never see an edit that ships under the old one.
 
 ## License
