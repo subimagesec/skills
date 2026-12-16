@@ -17,7 +17,7 @@ The graph is authoritative for internal ownership; `subimageEnrichIp` adds the e
 ## When to use
 
 ✅ "Who owns 203.0.113.42?" / "is this IP one of ours?"
-✅ "What does app.example.com resolve to / point at?"
+✅ "What does `<DOMAIN>` resolve to / point at?"
 ✅ Triaging an IP or domain from a log line, alert, or finding.
 ✅ Tracing a domain's resolution chain to the resource behind it.
 

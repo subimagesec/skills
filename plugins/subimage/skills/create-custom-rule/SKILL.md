@@ -233,6 +233,6 @@ An active finding can lack its `AFFECTS` edge, so attach the asset with `OPTIONA
 
 ## References
 
-- Custom rules in Subimage: https://docs.subimage.io/docs/custom_rules
-- Subimage MCP setup: https://docs.subimage.io/docs/agents/connect_via_mcp
+- Custom rules in Subimage: the Custom rules page in the Subimage docs
+- Subimage MCP setup: the Connect via MCP page in the Subimage docs
 - Schema discovery and Cypher authoring: [`build-cypher-query`](../build-cypher-query/SKILL.md)

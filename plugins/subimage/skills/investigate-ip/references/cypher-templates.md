@@ -83,10 +83,10 @@ LIMIT 100
 ### Azure public IPs
 
 ```cypher
-MATCH (s:AzureSubscription)-[:RESOURCE]->(pip:AzurePublicIPAddress)
-WHERE pip.ip_address = $value
-RETURN 'AzurePublicIPAddress' AS resource_type, pip.id AS resource_id, pip.name AS name,
-       s.name AS account, pip.location AS region, 'ip_address' AS matched_field
+MATCH (s:AzureSubscription)-[:RESOURCE]->(pubip:AzurePublicIPAddress)
+WHERE pubip.ip_address = $value
+RETURN 'AzurePublicIPAddress' AS resource_type, pubip.id AS resource_id, pubip.name AS name,
+       s.name AS account, pubip.location AS region, 'ip_address' AS matched_field
 LIMIT 100
 ```
 
