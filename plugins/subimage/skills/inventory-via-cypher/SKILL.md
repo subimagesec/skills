@@ -243,11 +243,13 @@ Native-label traps:
   `HAS_FINDING_SET` edge: `first_observed_at_ms` and `last_observed_at_ms` are
   lists in epoch milliseconds, and entry k belongs to the set's `content_ids[k]`.
   For "recent" findings, filter and sort the slots first, then look up only the
-  contents you keep. Inspector can report a resource that the last sync has not
-  written yet, so read `AFFECTS` with `OPTIONAL MATCH`:
+  contents you keep. Scope the read to one account through `MEMBER`: across a
+  large estate, sorting every slot runs past the query time limit. Inspector can
+  report a resource that the last sync has not written yet, so read `AFFECTS`
+  with `OPTIONAL MATCH`:
 
   ```cypher
-  MATCH (h)-[r:HAS_FINDING_SET]->(s:AWSInspectorFindingSet)
+  MATCH (:AWSAccount {id: '123456789012'})-[:MEMBER]->(h)-[r:HAS_FINDING_SET]->(s:AWSInspectorFindingSet)
   WHERE (h:AWSInspectorInstanceFindings OR h:AWSInspectorImageFindings OR h:AWSInspectorFunctionFindings)
     AND s.id = h.finding_set_id
   UNWIND range(0, size(r.first_observed_at_ms) - 1) AS k
