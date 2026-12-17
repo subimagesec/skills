@@ -29,9 +29,7 @@ Do NOT load it for:
   `subimageListRules` (`view="custom_definitions"` for tenant-authored Cypher),
   `subimageListFrameworks`.
 - **remediation work**: issues and action items (`subimageListIssues`,
-  `subimageGetIssue`, `subimageListVulnerabilityActionItems`). Join `:Issue`
-  here only when the question needs graph context those tools do not return
-  (see Issues below).
+  `subimageGetIssue`). Join `:Issue` here only for graph context (see Issues).
 - **flat resource inventory** of one resource type: use `inventory-via-cypher`.
 - **a named security tool's own findings** ("SentinelOne findings", "GuardDuty
   alerts"): those are the tool's native nodes, not Signals. Use
@@ -405,16 +403,18 @@ not for display.
 ```text
 (:Issue)-[:PRIMARY_SIGNAL|SUPPORTING_SIGNAL]->(:Signal)
 (:Issue)-[:RELATED_TO]->(:Issue)
+(:Issue)-[:ASSIGNED_TO]->(:User)
+(:Issue)-[:SUGGESTED_OWNER]->(:User|:UserGroup)
 ```
 
 | Node | Fields |
 |---|---|
 | `:Issue` | `id`, `state` (`open`, `snoozed`, `closed`), `title`, `priority_score` (0 to 100) |
 
-An `:Issue` node mirrors a triaged Issue, so one query can join its state and
-priority with the Signals and resources behind it ("which open Issues touch this
-bucket"). Owners, suggested owners, and action items are not on the node: read
-them with `subimageGetIssue`.
+An `:Issue` node mirrors a triaged Issue, so one query joins its state, priority,
+and owners with the Signals and resources behind it. `ASSIGNED_TO` is authoritative.
+`SUGGESTED_OWNER` (edge `primary` marks the pick; `decision`, `confidence`) is not
+refreshed once the Issue is assigned or closed. Action items: `subimageGetIssue`.
 
 Open Issues with the Signals behind them:
 
