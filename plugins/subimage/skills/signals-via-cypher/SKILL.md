@@ -420,9 +420,9 @@ gone, because it closed when they stopped being observed.
 Open Issues with the Signals behind them:
 
 ```cypher
-MATCH (i:Issue {state: 'open'})-[:PRIMARY_SIGNAL]->(s:Signal)
+MATCH (i:Issue {state: 'open'})-[:PRIMARY_SIGNAL|SUPPORTING_SIGNAL]->(s:Signal)
 RETURN i.id AS id, i.title AS title, i.priority_score AS priority,
-       collect(DISTINCT s.signal_type) AS signal_types, count(s) AS signals
+       collect(DISTINCT s.signal_type) AS signal_types, count(DISTINCT s) AS signals
 ORDER BY priority DESC, id
 LIMIT 20
 ```
@@ -471,8 +471,8 @@ LIMIT 20
   runs through `TrivyImageFinding`; co-location alone pairs every package on an
   image with every CVE on it.
 - Answering "what is wrong with this resource" from one domain. Check its
-  Findings, vulnerabilities (through its image), and attack paths.
-- Re-running a query to "check" a result that already answered the question.
+  Findings, vulnerabilities (through its `Image` or `FilesystemSnapshot`), and
+  attack paths.
 
 ## Output
 
