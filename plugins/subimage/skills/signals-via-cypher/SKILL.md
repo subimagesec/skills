@@ -413,18 +413,18 @@ not for display.
 
 An `:Issue` node mirrors a triaged Issue, so one query can join its state and
 priority with the Signals and resources behind it ("which open Issues touch this
-bucket"). Owners, suggested owners, assignees, and action items are not on the
-node: read them with `subimageGetIssue`. A closed Issue's Signals are usually
-gone, because it closed when they stopped being observed.
+bucket"). Owners, suggested owners, and action items are not on the node: read
+them with `subimageGetIssue`.
 
 Open Issues with the Signals behind them:
 
 ```cypher
 MATCH (i:Issue {state: 'open'})-[:PRIMARY_SIGNAL|SUPPORTING_SIGNAL]->(s:Signal)
+WHERE s.status IN ['active', 'accepted']
 RETURN i.id AS id, i.title AS title, i.priority_score AS priority,
-       collect(DISTINCT s.signal_type) AS signal_types, count(DISTINCT s) AS signals
-ORDER BY priority DESC, id
-LIMIT 20
+       collect(DISTINCT s.signal_type) AS signal_types, count(DISTINCT s) AS signals,
+       count(DISTINCT CASE WHEN s.status = 'accepted' THEN s END) AS accepted
+ORDER BY priority DESC, id LIMIT 20
 ```
 
 ## Rules
