@@ -201,7 +201,7 @@ If no rules have findings: "No rules are producing findings yet. Modules may sti
 
 If the top recommended action is "connect provider X" and a Tier 1 setup skill exists, offer to load it:
 
-> Want me to walk through `subimage-setup:connect-<module>` now? It will ask for the values it needs (tenant id, account ids, etc.) and produce the Terraform or CloudFormation to apply.
+> Want me to walk through `subimage-setup:connect-<module>` now? It will ask for the values it needs (tenant id, account ids, etc.) and walk through that provider's own setup steps.
 
 Do not auto-load. The user opts in.
 

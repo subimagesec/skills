@@ -133,7 +133,7 @@ Treat `ImageLayer.history` as supporting evidence, not a classifier:
 - A verified early, widely shared layer with base-filesystem or runtime-setup history supports base/parent origin.
 - A verified app dependency layer plus matching repo evidence supports application-dependency origin.
 - A `COPY` layer supports copied build tooling only when the container build file or repository shows the relevant files crossing stages.
-- Metadata-only history (`is_empty` is true, or the step only sets image configuration such as the working directory, the user, the start command, open ports, or a health check) does not introduce filesystem packages.
+- Metadata-only history (`is_empty` is true, or the step only sets image configuration such as the working directory, the user, the start command, declared ports, or a health check) does not introduce filesystem packages.
 
 For a package-only request without repo evidence or package-to-layer attribution, report origin as unresolved; do not classify an arbitrary image layer.
 
