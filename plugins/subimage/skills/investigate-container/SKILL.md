@@ -17,7 +17,7 @@ One skill, three investigation modes over container/Kubernetes data in the Subim
 
 ✅ User pastes an image reference and asks where it runs / what's wrong with it → **Mode 1**.
 ✅ "What's exposed in cluster X?" / "audit the attack surface of this EKS cluster" → **Mode 2**.
-✅ "The chatbot says cluster X has N nodes but the cluster's own node list shows fewer" → **Mode 3**.
+✅ "Subimage says cluster X has N nodes but the cluster's own node list shows fewer" → **Mode 3**.
 
 ❌ A single CVE across the whole environment → `subimage:investigate-cve`.
 ❌ An attack path from a workload → `subimage:review-attack-path`.
@@ -25,7 +25,7 @@ One skill, three investigation modes over container/Kubernetes data in the Subim
 
 ## Picking the mode
 
-- Input looks like an image (`sha256:…`, `…/repo:tag`, registry URI) → Mode 1.
+- Input looks like an image (a digest, a repository path with a tag, or a registry URI) → Mode 1.
 - Input is a cluster name, or the question is about exposure/attack surface → Mode 2.
 - Question is about node counts looking wrong / stale graph data → Mode 3.
 
@@ -48,7 +48,7 @@ Run the § Image Provenance queries from the templates, threading the resolved `
 1. **Resolve the image node**: by digest, exact tag URI, or fuzzy partial match. If several images match, list them and ask which (or report all if fewer than ~5).
 2. **Registry repository**: ECR / GCP Artifact Registry / GitLab.
 3. **Running workloads**: Containers (`state = 'running'`) → Pod → Service for cluster-backed providers, or Container → Service directly for serverless (Cloud Run); plus Functions.
-4. **Source origin**: `PACKAGED_FROM` → GitHub repo + container build file path.
+4. **Source origin**: `PACKAGED_FROM` → GitHub repo + the path the image was built from.
 5. **Vulnerabilities**: `:VulnerabilitySignal:Signal` affecting the image, via the Step 5 CVE template. The template returns both open and accepted rows, so bucket them by the `status` column: an accepted CVE is one a human signed off on, and folding it into the open count overstates the backlog. Omit the `+<n> accepted` clause when there are none.
 
 ### Mode 2: Cluster exposure
@@ -70,7 +70,7 @@ In-chat report (no file output). Tag resources with `[[entity:<Label>:<id>|<name
 - identity: digest <…>, tags <…>
 - registry: [[entity:AWSECRRepository:<id>|<name>]]
 - running workloads: [[entity:Container:<id>|<name>]] in pod <…> / service <…> (+<rest>)
-- source: [[entity:GitHubRepository:<id>|<org/repo>]] (build file <path>)
+- source: [[entity:GitHubRepository:<id>|<org/repo>]] (built from <path>)
 - vulns: <n> open CVEs (<n> critical, <n> high)<, +<n> accepted>; top: <CVE> (CVSS <x>, KEV <y/n>)
 
 ## (Mode 2) Cluster exposure
@@ -94,7 +94,7 @@ When the biggest risk is a condition that can come back, such as a workload expo
 
 - Counting cluster nodes without `WHERE ec2.state = 'running'`. This is the documented cause of inflated counts; always filter.
 - Trusting a template label/relationship without schema-validating it. Container/K8s labels (`Image`, `Container`, `ComputePod`, `KubernetesService`, `AWSEKSCluster`) drift; an unvalidated `MATCH` silently returns nothing.
-- Reading severity off `m.severity` or KEV off `m.kev`. The properties are `base_severity` (null often enough to need the score fallback) and `is_kev`.
+- Reading severity or KEV from properties named `severity` or `kev`. The properties are `base_severity` (null often enough to need the score fallback) and `is_kev`.
 - Running all three modes when the user asked about one. Pick the mode; offer the others as follow-ups.
 - Reformatting raw query output as a wall-of-text table. Summarize and tag the notable resources.
 - Unbounded queries. `LIMIT` everything.

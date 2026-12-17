@@ -31,7 +31,7 @@ This is the bridge between IaC reality and Subimage observability. Most other sk
 
 ## What it reads
 
-Detection reads only files inside the current repo and the host names of its git remotes. It reads nothing outside the working directory, including local CLI sign-in state. When the repo does not show a provider, the skill asks the user. Nothing from the repo is sent to Subimage: the only Subimage calls are the MCP tools above, and they carry module slugs and rule IDs.
+Detection reads only files inside the current repo and the host names of its git remotes. It reads nothing outside the working directory, including local sign-in state. When the repo does not show a provider, the skill asks the user. Nothing from the repo is sent to Subimage: the only Subimage calls are the MCP tools above, and they carry module slugs and rule IDs.
 
 ## Workflow
 
@@ -45,7 +45,7 @@ Build a set `detected_providers` of raw Terraform provider names from these sign
 
 Search every `*.tf` file in the repo for `provider "<name>"` blocks that name a provider in the table below, and collect the distinct names.
 
-Normalize each Terraform provider name to the matching Subimage module slug **before any diff**; the raw provider names and the module slugs are not the same vocabulary (`google` ≠ `gcp`, `azurerm` ≠ `azure`). Apply this map:
+Normalize each Terraform provider name to the matching Subimage module slug **before comparing**; the raw provider names and the module slugs are not the same vocabulary (`google` ≠ `gcp`, `azurerm` ≠ `azure`). Apply this map:
 
 | Terraform provider | Subimage module slug |
 |---|---|
@@ -78,8 +78,8 @@ A Kubernetes hit adds `kubernetes`. A GitHub remote (cloud or Enterprise) adds `
 
 **Dependency signals** (optional, only if the repo declares application dependencies):
 
-- Node dependencies such as `@slack/web-api`, `octokit`, or `@datadog/...` → reinforce those providers.
-- Python dependencies such as `boto3`, `google-cloud-*`, or `azure-mgmt-*` → reinforce cloud providers.
+- Dependencies on Slack, GitHub, or Datadog client packages → reinforce those providers.
+- Dependencies on AWS, Google Cloud, or Azure client packages → reinforce cloud providers.
 
 Treat dependency hits as additive but lower-confidence than Terraform providers.
 
@@ -105,7 +105,7 @@ Both sides are Subimage module slugs after step 1's normalization. If you skippe
 
 For each gap, classify:
 
-- **Tier 1 (skill exists)**: `aws`, `gcp`, `azure`, `github`, `kubernetes` (use `connect-kubernetes-outpost` when the cluster API is private), `declarative_schema`. Link directly to the matching `subimage-setup:connect-<module>` skill (loaded by the Subimage marketplace plugin).
+- **Tier 1 (skill exists)**: `aws`, `gcp`, `azure`, `github`, `kubernetes` (use `connect-kubernetes-outpost` when the cluster API is private), `declarative_schema`. Link directly to the matching `subimage-setup:connect-<module>` skill.
 - **Tier 2 (no skill yet)**: any other module Subimage supports. Point the user to that module's setup page in the Subimage docs.
 - **No Subimage module**: e.g. `datadog`. Note it without a link.
 
@@ -201,14 +201,14 @@ If no rules have findings: "No rules are producing findings yet. Modules may sti
 
 If the top recommended action is "connect provider X" and a Tier 1 setup skill exists, offer to load it:
 
-> Want me to walk through `subimage-setup:connect-<module>` now? It will ask for the values it needs (tenant id, account ids, etc.) and produce the Terraform / CloudFormation / CLI snippets.
+> Want me to walk through `subimage-setup:connect-<module>` now? It will ask for the values it needs (tenant id, account ids, etc.) and walk through that provider's own setup steps.
 
 Do not auto-load. The user opts in.
 
 ## Anti-patterns
 
-- Probing anything outside the repo to detect providers, such as files in the home directory or local CLI sign-in state. Read the repo and ask the user instead.
-- Treating dependency hits as authoritative. `boto3` in a Python dependency list does not mean AWS is in production; Terraform `provider "aws"` does.
+- Probing anything outside the repo to detect providers, such as files in the home directory or local sign-in state. Read the repo and ask the user instead.
+- Treating dependency hits as authoritative. A dependency on an AWS client package does not mean AWS is in production; Terraform `provider "aws"` does.
 - Recommending modules Subimage does not support. Only Tier 1 / Tier 2 modules. Note unsupported providers without linking.
 - Generating a wall of findings. Top 5 is the budget; deeper goes into `subimage:triage-new-findings`.
 - Pivoting into actually configuring a module from this skill. Hand off.
@@ -217,6 +217,6 @@ Do not auto-load. The user opts in.
 
 ## References
 
-- Tool guide (always loaded by `subimageReadMe`): Domain 5 "Compliance & Security Findings", Domain 7 "Cloud CLI Command Generation" (for verification). Note `subimageListRules` returns per-rule `tags` and takes no `framework` argument.
+- Tool guide (always loaded by `subimageReadMe`): Domain 5 "Compliance & Security Findings", Domain 7, on cloud verification steps. Note `subimageListRules` returns per-rule `tags` and takes no `framework` argument.
 - Setup skills: `subimage-setup:connect-aws`, `subimage-setup:connect-gcp`, `subimage-setup:connect-azure`, `subimage-setup:connect-github`, `subimage-setup:connect-kubernetes-outpost`.
 - Findings triage follow-up: `subimage:triage-new-findings`.
