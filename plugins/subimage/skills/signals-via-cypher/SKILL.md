@@ -29,7 +29,8 @@ Do NOT load it for:
   `subimageListRules` (`view="custom_definitions"` for tenant-authored Cypher),
   `subimageListFrameworks`.
 - **remediation work**: issues and action items (`subimageListIssues`,
-  `subimageGetIssue`). Join `:Issue` here only for graph context (see Issues).
+  `subimageGetIssue`, `subimageListVulnerabilityActionItems`). Join `:Issue`
+  here only for graph context (see Issues).
 - **flat resource inventory** of one resource type: use `inventory-via-cypher`.
 - **a named security tool's own findings** ("SentinelOne findings", "GuardDuty
   alerts"): those are the tool's native nodes, not Signals. Use
@@ -42,8 +43,7 @@ Do NOT load it for:
 
 **The shapes below are authoritative.** Go straight to `subimageRunCypher`.
 For a property this page does not list, `subimageGetNodesSchema` returns the
-full schema of `Signal`, `Finding`, `VulnerabilitySignal`, `AttackPath`,
-`AttackPathStep`, `AttackerCapacity`, `Rule`, `Framework`, and `Issue`.
+schema of every label here, the owner labels `User` and `UserGroup` included.
 
 ## Required inputs
 
