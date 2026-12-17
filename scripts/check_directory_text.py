@@ -20,13 +20,15 @@ DIRECTORY_PLUGINS = ["plugins/subimage"]
 
 RULES: dict[str, re.Pattern[str]] = {
     "install step": re.compile(
-        r"\b(un)?install(s|ing|ation)?\b|\b(claude|codex) plugin\b|\bmarketplace (add|update|upgrade)\b",
+        r"\b(un)?install(s|ing|ation)?\b|\b(claude|codex) plugin\b|\bmarketplace\b",
         re.I,
     ),
     "shell code block": re.compile(r"^ {0,3}(```|~~~)(bash|sh|shell|zsh|console)\b", re.M),
     "shell or download command": re.compile(
-        r"\b(curl|wget|kubectl|sudo|brew|download(s|ed|ing)?)\b|\bgit (clone|remote)\b", re.I
+        r"\b(curl|wget|kubectl|sudo|brew|cli|diff|subprocess|(down|up)load(s|ed|ing)?)\b|\bgit (clone|remote)\b",
+        re.I,
     ),
+    "image build instruction": re.compile(r"\b(ENV|WORKDIR|CMD|ENTRYPOINT|HEALTHCHECK)\b"),
     "package manager": re.compile(r"\b(npm|npx|pnpm|yarn|pipx?|uvx|bunx)\b", re.I),
     "environment variable": re.compile(r"\$[A-Z][A-Z0-9_]+\b|\$\{"),
     "settings or credentials file": re.compile(
@@ -37,7 +39,7 @@ RULES: dict[str, re.Pattern[str]] = {
     "command-line option": re.compile(r"(?<![\w-])--[a-z][a-z0-9-]{2,}\b"),
     "dependency file name": re.compile(
         r"\b(package(-lock)?\.json|yarn\.lock|pnpm-lock\.yaml|requirements[\w*-]*\.txt|pyproject\.toml"
-        r"|go\.(mod|sum)|Cargo\.(toml|lock)|Gemfile(\.lock)?|Dockerfiles?|lockfiles?)\b",
+        r"|go\.(mod|sum)|Cargo\.(toml|lock)|Gemfile(\.lock)?|Dockerfiles?|lockfiles?|python|javascript)\b|\bsha256:",
         re.I,
     ),
     "web address": re.compile(

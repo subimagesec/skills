@@ -102,7 +102,7 @@ Use the result to pin `<PACKAGE_NAME>`, `<PACKAGE_VERSION>`, `<PACKAGE_TYPE>` (t
 
 ### 2. Check application ownership before graph archaeology
 
-If a local repo is available, search its dependency declarations and pinned-version files for `<PACKAGE_NAME>` and `<PACKAGE_VERSION>`: the files for the package's ecosystem (JavaScript, Python, Go, Rust, Ruby), OS package steps, and package steps in the container build file. A hit in the app's own dependency declarations is app-owned evidence. No hit is not proof of base image origin; continue to graph.
+If a local repo is available, search its dependency declarations and pinned-version files for `<PACKAGE_NAME>` and `<PACKAGE_VERSION>`: the files for the package's language ecosystem, OS package steps, and package steps in the container build file. A hit in the app's own dependency declarations is app-owned evidence. No hit is not proof of base image origin; continue to graph.
 
 ### 3. Trace package to image and layer
 
@@ -133,7 +133,7 @@ Treat `ImageLayer.history` as supporting evidence, not a classifier:
 - A verified early, widely shared layer with base-filesystem or runtime-setup history supports base/parent origin.
 - A verified app dependency layer plus matching repo evidence supports application-dependency origin.
 - A `COPY` layer supports copied build tooling only when the container build file or repository shows the relevant files crossing stages.
-- Metadata-only history (`is_empty`, `WORKDIR`, `ENV`, `USER`, `CMD`, `ENTRYPOINT`, `EXPOSE`, `HEALTHCHECK`) does not introduce filesystem packages.
+- Metadata-only history (`is_empty` is true, or the step only sets image configuration such as the working directory, the user, the start command, open ports, or a health check) does not introduce filesystem packages.
 
 For a package-only request without repo evidence or package-to-layer attribution, report origin as unresolved; do not classify an arbitrary image layer.
 
@@ -146,7 +146,7 @@ Do not equate present with exploitable. Say:
 - "Present" means the package exists in the scanned filesystem.
 - "Reachable" means a running process loads the vulnerable code path with attacker-controlled input.
 
-Check runtime code for imports, subprocess calls, archive/XML/parsing paths, exposed upload endpoints, CLI execution, and whether the affected files are copied into the runner stage. For DoS CVEs, identify what attacker-controlled input must reach the vulnerable function. If the package is base-image tooling and no runtime path uses it, classify as real package debt with weak reachability.
+Check runtime code for imports, child-process calls, archive/XML/parsing paths, exposed endpoints that accept files, command-line entry points, and whether the affected files are copied into the runner stage. For DoS CVEs, identify what attacker-controlled input must reach the vulnerable function. If the package is base-image tooling and no runtime path uses it, classify as real package debt with weak reachability.
 
 ## Output
 
@@ -174,7 +174,7 @@ Check runtime code for imports, subprocess calls, archive/XML/parsing paths, exp
 
 ## Verification
 
-- Cite the exact MCP facts used: package purl, image digest, layer diff id, and layer history summary.
+- Cite the exact MCP facts used: package purl, image digest, layer `diff_id`, and layer history summary.
 - If you used repo search, cite the file hit or say no repo hit was found.
 - If graph layer history is missing, say package origin is unresolved instead of inferring parent-image origin.
 
