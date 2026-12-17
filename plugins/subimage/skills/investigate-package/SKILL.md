@@ -133,7 +133,7 @@ Treat `ImageLayer.history` as supporting evidence, not a classifier:
 - A verified early, widely shared layer with base-filesystem or runtime-setup history supports base/parent origin.
 - A verified app dependency layer plus matching repo evidence supports application-dependency origin.
 - A `COPY` layer supports copied build tooling only when the container build file or repository shows the relevant files crossing stages.
-- Metadata-only history (`is_empty` is true, or the step only sets image configuration such as the working directory, the user, the start command, declared ports, or a health check) does not introduce filesystem packages.
+- Metadata-only history (`is_empty` is true, or the step only sets image configuration such as the working directory, the user, what runs at start, declared ports, or a health check) does not introduce filesystem packages.
 
 For a package-only request without repo evidence or package-to-layer attribution, report origin as unresolved; do not classify an arbitrary image layer.
 
@@ -146,7 +146,7 @@ Do not equate present with exploitable. Say:
 - "Present" means the package exists in the scanned filesystem.
 - "Reachable" means a running process loads the vulnerable code path with attacker-controlled input.
 
-Check runtime code for imports, child-process calls, archive/XML/parsing paths, exposed endpoints that accept files, command-line entry points, and whether the affected files are copied into the runner stage. For DoS CVEs, identify what attacker-controlled input must reach the vulnerable function. If the package is base-image tooling and no runtime path uses it, classify as real package debt with weak reachability.
+Check runtime code for imports, calls that start other programs, archive/XML/parsing paths, exposed endpoints that accept files, entry points users run by hand, and whether the affected files are copied into the runner stage. For DoS CVEs, identify what attacker-controlled input must reach the vulnerable function. If the package is base-image tooling and no runtime path uses it, classify as real package debt with weak reachability.
 
 ## Output
 

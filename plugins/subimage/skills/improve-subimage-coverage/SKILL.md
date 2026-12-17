@@ -78,8 +78,8 @@ A Kubernetes hit adds `kubernetes`. A GitHub remote (cloud or Enterprise) adds `
 
 **Dependency signals** (optional, only if the repo declares application dependencies):
 
-- Slack, GitHub, or Datadog client library dependencies → reinforce those providers.
-- AWS, Google Cloud, or Azure SDK dependencies → reinforce cloud providers.
+- Dependencies on Slack, GitHub, or Datadog client packages → reinforce those providers.
+- Dependencies on AWS, Google Cloud, or Azure client packages → reinforce cloud providers.
 
 Treat dependency hits as additive but lower-confidence than Terraform providers.
 
@@ -208,7 +208,7 @@ Do not auto-load. The user opts in.
 ## Anti-patterns
 
 - Probing anything outside the repo to detect providers, such as files in the home directory or local sign-in state. Read the repo and ask the user instead.
-- Treating dependency hits as authoritative. An AWS SDK dependency does not mean AWS is in production; Terraform `provider "aws"` does.
+- Treating dependency hits as authoritative. A dependency on an AWS client package does not mean AWS is in production; Terraform `provider "aws"` does.
 - Recommending modules Subimage does not support. Only Tier 1 / Tier 2 modules. Note unsupported providers without linking.
 - Generating a wall of findings. Top 5 is the budget; deeper goes into `subimage:triage-new-findings`.
 - Pivoting into actually configuring a module from this skill. Hand off.
