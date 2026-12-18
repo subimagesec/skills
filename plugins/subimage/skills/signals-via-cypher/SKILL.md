@@ -1,6 +1,6 @@
 ---
 name: signals-via-cypher
-description: Answer questions about findings, compliance posture, vulnerabilities, CVEs, packages, and attack paths by querying the Signal nodes that hold them in Neo4j. Use when the user asks what is failing a rule, how a framework scores, which CVEs or packages are present, what is exploitable or KEV-listed, or how an attacker could reach an asset.
+description: Answer questions about findings, compliance posture, vulnerabilities, CVEs, packages, attack paths, and the Issues that bundle them by querying the Signal nodes that hold them in Neo4j. Use when the user asks what is failing a rule, how a framework scores, which CVEs or packages are present, what is exploitable or KEV-listed, how an attacker could reach an asset, what is wrong with or how risky one resource is, or which Issues cover a resource.
 ---
 
 # Security Signals via Cypher
@@ -16,7 +16,8 @@ role" are each one Cypher query on a shape this skill gives you.
 ## Hard entry gate
 
 Load this skill for the current state of findings, compliance rule results,
-vulnerabilities, CVEs, packages, or attack paths.
+vulnerabilities, CVEs, packages, or attack paths, including "what is wrong with
+this resource" or "is this role risky" when the user never says "finding".
 
 Do NOT load it for:
 
@@ -28,7 +29,8 @@ Do NOT load it for:
   `subimageListRules` (`view="custom_definitions"` for tenant-authored Cypher),
   `subimageListFrameworks`.
 - **remediation work**: issues and action items (`subimageListIssues`,
-  `subimageGetIssue`, `subimageListVulnerabilityActionItems`).
+  `subimageGetIssue`, `subimageListVulnerabilityActionItems`). Join `:Issue`
+  here only for graph context (see Issues).
 - **flat resource inventory** of one resource type: use `inventory-via-cypher`.
 - **a named security tool's own findings** ("SentinelOne findings", "GuardDuty
   alerts"): those are the tool's native nodes, not Signals. Use
@@ -39,10 +41,9 @@ Do NOT load it for:
 - **what-if scenario modeling**: `subimageGetScenarioCapabilities`, then
   `subimageCreateAttackPathScenario`.
 
-**The shapes below are authoritative.** Do not call `subimageListModules`,
-`subimageListModuleSchemaNodes`, `subimageGetNodesSchema`, or
-`subimageSearchModelQueries` before querying them; go straight to
-`subimageRunCypher`.
+**The shapes below are authoritative.** Go straight to `subimageRunCypher`.
+For a property this page does not list, `subimageGetNodesSchema` returns the
+schema of every label here, the owner labels `User` and `UserGroup` included.
 
 ## Required inputs
 
@@ -108,13 +109,10 @@ of counting Findings, which counts observations rather than assets.
 whole and read them yourself rather than trying to index into them in Cypher.
 
 **`AFFECTS` is not guaranteed to exist, so never match it with a plain `MATCH`.**
-`'primary'` is the only `role` ever written, but the edge is only merged on a
-create or an update: an unchanged Finding never re-merges it, and "unchanged" is
-judged by a fingerprint stored on the Finding that does not observe the edge. So
-when a resource node is deleted and later re-created under the same id, the
-`AFFECTS` edge is gone for good while the Finding stays active. A large standing
-fraction of active Findings has no edge at all, and a mandatory match drops every
-one of them without a trace.
+`'primary'` is the only `role` written, but a resource deleted and re-created
+under the same id loses the edge while its Finding stays active. A large standing
+fraction of active Findings has no edge, and a mandatory match drops every one of
+them without a trace.
 
 Three consequences to build queries around:
 
@@ -128,10 +126,6 @@ Three consequences to build queries around:
   yourself rather than trying to index into the JSON in Cypher.
 - **`display_name` is always populated**, so an edgeless Finding still names its
   asset in prose even when `n` is null.
-
-None of the product's own finding reads traverse `AFFECTS`; they return Finding
-properties only. Requiring the edge is stricter than the product, not equivalent
-to it.
 
 The finding examples below filter `active` alone, which is a deliberate
 narrowing: they answer "what is open". Note that this is narrower than the
@@ -153,9 +147,8 @@ RETURN f.id AS id, f.display_name AS asset_name, n.id AS asset_id,
 ORDER BY asset_name
 ```
 
-The `LIMIT` sits on the Findings, before the asset is attached, so it caps
-Findings rather than joined rows. A null `asset_id` is an edgeless Finding, not an
-absent one: fall back to `fields_json` for its asset id.
+A null `asset_id` is an edgeless Finding, not an absent one: fall back to
+`fields_json` for its asset id.
 
 Everything failing on one asset:
 
@@ -172,26 +165,17 @@ ORDER BY rule
 LIMIT 100
 ```
 
-Here the asset is the filter, not a returned column, so it cannot be optional.
-The second arm is what keeps edgeless Findings for this asset in the result;
-without it the query answers "what fails on this asset **and still has its
-edge**", which reads as a clean asset when it is not.
-
-Both guards on that arm are load-bearing:
+The second arm keeps edgeless Findings for this asset; without it a failing
+asset can read as clean. Both of its guards are load-bearing:
 
 - **`NOT EXISTS` on any primary edge** confines the fallback to Findings with no
-  asset at all. `fields_json` is the fact's whole output model, so it routinely
-  carries ids other than the asset's own (a peer resource, a subnet, an image).
-  Without this guard, a Finding already resolved to a *different* asset gets
-  re-reported as failing on this one.
+  asset. `fields_json` routinely carries other ids (a peer resource, a subnet), so
+  without it a Finding resolved to a *different* asset is reported on this one.
 - **Quoting the id inside the `CONTAINS`** stops a short id from matching a longer
   one by prefix.
 
-One imprecision survives and cannot be closed in Cypher: an edgeless Finding that
-mentions this id as context rather than as its own asset still matches. `fields_json`
-key names are not standardized, so nothing distinguishes the two here. `edge_backed`
-marks which rows came from the edge, so treat the false ones as candidates and
-confirm against the JSON before naming them.
+An edgeless Finding that only mentions this id as context still matches. Treat
+rows with `edge_backed` false as candidates and confirm against the JSON.
 
 Posture for one framework:
 
@@ -233,7 +217,7 @@ can have full vuln coverage with zero `:Image` nodes.
 | Node | Fields |
 |---|---|
 | `:VulnerabilitySignal:Signal` | `cve_id`, `service_image`, `status`, `first_seen`, `sources`, `public_exploit`, `exploit_maturity` |
-| `:CVEMetadata` | `id` (the CVE id), `title`, `description`, `base_severity`, `base_score`, `vector_string`, `cvss_version`, `published_date`, `is_kev`, `is_kev_source`, `kev_date_added`, `kev_due_date`, `kev_ransomware_use`, `cisa_exploit_add`, `epss_score`, `epss_percentile`, `ssvc_exploitation`, `ssvc_automatable`, `ssvc_technical_impact` |
+| `:CVEMetadata` | `id` (the CVE id), `description`, `base_severity`, `base_score`, `vector_string`, `cvss_version`, `published_date`, `is_kev`, `is_kev_source`, `kev_date_added`, `kev_due_date`, `kev_ransomware_use`, `cisa_exploit_add`, `epss_score`, `epss_percentile`, `ssvc_exploitation`, `ssvc_automatable`, `ssvc_technical_impact` |
 | `:PackageVersion` | `name`, `version`, `type`, `purl` |
 | `:TrivyFix` | `id`, `version` (the fixed version string) |
 
@@ -414,24 +398,50 @@ Prefer `s.description`, which is the rendered step text.
 `templated_description` still holds unrendered double-brace placeholders and is
 not for display.
 
+## Issues
+
+```text
+(:Issue)-[:PRIMARY_SIGNAL|SUPPORTING_SIGNAL]->(:Signal)
+(:Issue)-[:RELATED_TO]->(:Issue)
+(:Issue)-[:ASSIGNED_TO]->(:User)
+(:Issue)-[:SUGGESTED_OWNER]->(:User|:UserGroup)
+```
+
+| Node | Fields |
+|---|---|
+| `:Issue` | `id`, `state` (`open`, `snoozed`, `closed`), `title`, `priority_score` (0 to 100) |
+
+An `:Issue` node mirrors a triaged Issue, so one query joins its state, priority,
+and owners with the Signals and resources behind it. `ASSIGNED_TO` is authoritative.
+`SUGGESTED_OWNER` (edge `primary` marks the pick; `decision`, `confidence`) is not
+refreshed once the Issue is assigned or closed. Action items: `subimageGetIssue`.
+
+Open Issues with the Signals behind them:
+
+```cypher
+MATCH (i:Issue {state: 'open'})-[:PRIMARY_SIGNAL|SUPPORTING_SIGNAL]->(s:Signal)
+WHERE s.status IN ['active', 'accepted']
+RETURN i.id AS id, i.title AS title, i.priority_score AS priority,
+       collect(DISTINCT s.signal_type) AS signal_types, count(DISTINCT s) AS signals,
+       count(DISTINCT CASE WHEN s.status = 'accepted' THEN s END) AS accepted
+ORDER BY priority DESC, id LIMIT 20
+```
+
 ## Rules
 
 - One self-contained read-only statement per `subimageRunCypher` call. No `//`
   comments, no parameters, no semicolon.
 - Always filter `status`, defaulting to `['active','accepted']`.
-- **`subimageRunCypher` returns at most 100 rows, whatever `LIMIT` you write.**
-  The server takes `min(its cap, your limit)`, so you can lower the ceiling but
-  never raise it. It also returns `total_count`, the true size. Size any query
-  whose shape can exceed 100 rows to fit under it, and when the page is partial,
-  say so and quote `total_count` rather than implying the page is the whole set.
+- **`subimageRunCypher` returns at most 100 rows, whatever `LIMIT` you write**,
+  plus `total_count`, the true size. When the page is partial, say so and quote
+  `total_count` rather than implying the page is the whole set.
 - A query that fans out over N groups and wants k rows each must keep N times k
   under 100, and must take its per-group slice in a `CALL (x) { ... LIMIT k }`
   subquery. A single global `LIMIT` spends the whole budget on whichever group
   sorts first and returns nothing for the rest.
-- Always `LIMIT` a listing whose size grows with the environment (100 unless
-  asked for more). A result bounded by construction, such as the ordered steps
-  of one attack path, takes no `LIMIT`: capping it would truncate the chain
-  mid-way and the partial answer would read as the whole one.
+- Always `LIMIT` a listing whose size grows with the environment. A result
+  bounded by construction, such as the steps of one attack path, takes none:
+  capping it would truncate the chain and read as the whole one.
 - Return the Signal's `id` on every query that returns one row per Signal, so
   the answer can be tagged and drilled into. An aggregate returns the grouping
   key and the count instead.
@@ -454,27 +464,20 @@ not for display.
   exist there; that question belongs to the history tools.
 - Reporting a severity read straight off `m.base_severity` without the score
   fallback: it is null for some CVEs and the answer silently drops them.
-- Matching a Finding's `AFFECTS` with a plain `MATCH`. The edge is frequently
-  missing on active Findings, so this drops them with no sign in the result. Use
-  `OPTIONAL MATCH` and fall back to `fields_json`.
-- Putting the asset in the driving `MATCH` of a limited findings query. The
-  `LIMIT` then counts joined rows, not Findings.
-- Reading a fix version off `PackageVersion`. The property does not exist, so
-  every row comes back null and the answer becomes "nothing is fixable".
+- Matching `AFFECTS` with a plain `MATCH`, reading a fix version off
+  `PackageVersion`, or finding an asset's paths through `FROM`/`TO`: each is
+  covered above, and each returns a silently wrong answer.
 - Associating a package with a CVE because both sit on the same image. The join
   runs through `TrivyImageFinding`; co-location alone pairs every package on an
   image with every CVE on it.
-- Finding the paths that touch an asset by matching the step's `FROM`/`TO`
-  endpoints. Go through the `AttackerCapacity`.
-- Re-running the query with a different limit to "check" a result that already
-  answered the question.
+- Answering "what is wrong with this resource" from one domain. Check its
+  Findings, vulnerabilities (through its `Image` or `FilesystemSnapshot`), and
+  attack paths.
 
 ## Output
 
 Answer in prose or a short list, not a dump of raw rows. Lead with the count and
-the worst offenders, name them, and tag entities so they are clickable. When the
-result hit the `LIMIT`, say so and give the total from one follow-up `count()`
-query rather than implying the page is the whole set.
+the worst offenders, name them, and tag entities so they are clickable.
 
 ## Verification
 
@@ -482,10 +485,8 @@ query rather than implying the page is the whole set.
 - The query cannot produce more than 100 rows, or the answer quotes
   `total_count` instead of presenting the page as the whole set.
 - Any Finding-to-asset traversal is an `OPTIONAL MATCH` applied after the
-  Findings were selected and limited, and the answer treats a null asset as an
-  edgeless Finding rather than dropping the row.
-- One `subimageRunCypher` call answered it; two means the first was wrong or a
-  count follow-up was genuinely needed.
+  Findings were limited, and a null asset reads as an edgeless Finding.
+- One `subimageRunCypher` call per domain the question covers answered it.
 - A severity or KEV claim came from `CVEMetadata`, and a fix version from
   `TrivyFix` reached through this CVE's own finding, not from the Signal alone.
 
