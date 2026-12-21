@@ -37,7 +37,7 @@ RETURN k8s.id AS kubernetes_cluster_id,
 LIMIT 100
 ```
 
-A null `managed_cluster_id` means no managed-cluster mapping was synced for that Kubernetes cluster, not that its control plane is private.
+A null `managed_cluster_id` means no EKS or GKE mapping was synced for that Kubernetes cluster, not that its control plane is private. AKS clusters have no `MAPS_TO` edge, so for AKS use the `AzureKubernetesCluster` query in [`azure.md`](azure.md).
 
 ## Ingress and service workload exposure
 
