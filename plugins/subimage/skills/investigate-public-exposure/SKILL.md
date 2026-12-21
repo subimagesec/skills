@@ -103,7 +103,7 @@ Start with cross-provider pivots so you do not miss long chains:
 #### Kubernetes
 
 - Separate **control-plane exposure** from **workload exposure**.
-- For control-plane exposure, start with `ComputeCluster._ont_control_plane_public_access`. It is set on EKS, GKE, and AKS clusters, so one query covers every managed cluster. On a `KubernetesCluster` node it is null; follow `MAPS_TO` from the managed cluster instead.
+- For control-plane exposure, start with `ComputeCluster._ont_control_plane_public_access`. It is set on EKS, GKE, and AKS clusters, so one query covers every managed cluster. On a `KubernetesCluster` node it is null; walk to the managed cluster with the template in `references/kubernetes.md`, which falls back to a name match when `MAPS_TO` is missing.
 - Each provider names its native control-plane field differently (see the provider sections below). A property from one provider reads as null on another provider's node, so when a column is null on every row, the usual cause is a field the label does not have. Before you report a gap, call `subimageGetNodesSchema` on the node's label and use the fields it lists. Only when the listed field is still null, check module coverage and report the gap.
 - For workload exposure, follow:
   - `KubernetesService` type `LoadBalancer` or service `USES_LOAD_BALANCER` to load balancer to pod/container targets.

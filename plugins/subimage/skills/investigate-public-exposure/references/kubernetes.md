@@ -17,27 +17,32 @@ RETURN [l IN labels(cluster) WHERE l <> 'ComputeCluster'] AS labels,
        cluster._ont_region AS region,
        cluster._ont_endpoint AS endpoint,
        cluster._ont_control_plane_public_access AS control_plane_public_access,
-       cluster.exposed_internet AS exposed_internet,
        k8s.id AS kubernetes_cluster_id
 LIMIT 100
 ```
 
-Starting from a `KubernetesCluster`, walk back to the managed cluster:
+Starting from a `KubernetesCluster`, walk to the managed cluster. Many Kubernetes clusters have no `MAPS_TO` edge (AKS never does, and EKS or GKE clusters synced through an outpost or under a context name often lack one), so the query falls back to matching `_ont_name` against the Kubernetes cluster name:
 
 ```cypher
 MATCH (k8s:KubernetesCluster)
 WHERE k8s.id = $value OR k8s.name = $value
-OPTIONAL MATCH (cluster:ComputeCluster)-[:MAPS_TO]->(k8s)
+OPTIONAL MATCH (mapped:ComputeCluster)-[:MAPS_TO]->(k8s)
+OPTIONAL MATCH (candidate:ComputeCluster)
+WHERE mapped IS NULL
+  AND candidate._ont_name = k8s.name
+  AND candidate._ont_control_plane_public_access IS NOT NULL
+WITH k8s, mapped, coalesce(mapped, candidate) AS cluster
 RETURN k8s.id AS kubernetes_cluster_id,
        k8s.name AS kubernetes_cluster_name,
+       CASE WHEN mapped IS NOT NULL THEN 'MAPS_TO' WHEN cluster IS NOT NULL THEN 'name' END AS matched_by,
        [l IN labels(cluster) WHERE l <> 'ComputeCluster'] AS managed_cluster_labels,
        cluster.id AS managed_cluster_id,
-       cluster._ont_control_plane_public_access AS control_plane_public_access,
-       cluster.exposed_internet AS exposed_internet
+       cluster._ont_region AS region,
+       cluster._ont_control_plane_public_access AS control_plane_public_access
 LIMIT 100
 ```
 
-A null `managed_cluster_id` means no EKS or GKE mapping was synced for that Kubernetes cluster, not that its control plane is private. AKS clusters have no `MAPS_TO` edge, so for AKS use the `AzureKubernetesCluster` query in [`azure.md`](azure.md).
+A `name` match is a candidate, not proof: cluster names repeat across providers and projects. If it returns more than one row, report the ambiguity or confirm with region, project, account, or subscription before you name the cluster. A null `matched_by` means neither a `MAPS_TO` edge nor a name match exists, not that the control plane is private.
 
 ## Ingress and service workload exposure
 
