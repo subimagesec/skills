@@ -26,7 +26,7 @@
 		{
 			"name": "subimage",
 			"description": "Operator workflows over your Subimage security graph: triage findings, investigate CVEs, trace package origin, audit IAM privilege, investigate containers and clusters, resolve IP/domain ownership, explain public exposure causes, review attack paths, audit Subimage coverage, build Cypher queries against the graph, author tenant-local custom rules, and identify Infrastructure-as-Code repositories.",
-			"version": "0.3.5",
+			"version": "0.3.6",
 			"source": "./plugins/subimage",
 			"author": {
 				"name": "Subimage",

@@ -144,13 +144,17 @@ property does not exist and returns null on every row.
 
 ```cypher
 MATCH (c:KubernetesCluster) WHERE c.name = '<CLUSTER_NAME>'
-OPTIONAL MATCH (eks:AWSEKSCluster)-[:MAPS_TO]->(c)
+OPTIONAL MATCH (managed:ComputeCluster)-[:MAPS_TO]->(c)
 RETURN c.name AS cluster, c.id AS cluster_id,
-       eks.name AS eks_cluster, eks.region AS region,
-       eks.exposed_internet AS eks_api_exposed,
-       eks.endpoint_public_access AS endpoint_public_access, eks.version AS version
+       [l IN labels(managed) WHERE l <> 'ComputeCluster'] AS managed_labels,
+       managed.id AS managed_cluster_id, managed._ont_region AS region,
+       managed._ont_version AS version,
+       managed._ont_control_plane_public_access AS control_plane_public_access,
+       managed.exposed_internet AS control_plane_exposed_internet
 LIMIT 5
 ```
+
+`ComputeCluster` covers EKS and GKE here, so do not filter on one provider's native field: `endpoint_public_access` exists only on EKS and reads as null on a GKE cluster.
 
 ### Namespaces
 

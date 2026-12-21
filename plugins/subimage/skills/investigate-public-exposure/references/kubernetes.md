@@ -2,6 +2,43 @@
 
 Schema-validate before running. Start from the service, ingress, or gateway and preserve the distinction between a public front door and a private backing workload.
 
+## Managed cluster control-plane exposure
+
+Use for "is this cluster's API server public" across providers. This proves control-plane exposure, not workload exposure. `_ont_control_plane_public_access` is the cross-provider field; the provider-native field has a different name on each label, so read it from `subimageGetNodesSchema` rather than reusing another provider's name.
+
+```cypher
+MATCH (cluster:ComputeCluster)
+WHERE cluster._ont_control_plane_public_access IS NOT NULL
+  AND (cluster.id = $value OR cluster._ont_name = $value)
+OPTIONAL MATCH (cluster)-[:MAPS_TO]->(k8s:KubernetesCluster)
+RETURN [l IN labels(cluster) WHERE l <> 'ComputeCluster'] AS labels,
+       cluster.id AS cluster_id,
+       cluster._ont_name AS cluster_name,
+       cluster._ont_region AS region,
+       cluster._ont_endpoint AS endpoint,
+       cluster._ont_control_plane_public_access AS control_plane_public_access,
+       cluster.exposed_internet AS exposed_internet,
+       k8s.id AS kubernetes_cluster_id
+LIMIT 100
+```
+
+Starting from a `KubernetesCluster`, walk back to the managed cluster:
+
+```cypher
+MATCH (k8s:KubernetesCluster)
+WHERE k8s.id = $value OR k8s.name = $value
+OPTIONAL MATCH (cluster:ComputeCluster)-[:MAPS_TO]->(k8s)
+RETURN k8s.id AS kubernetes_cluster_id,
+       k8s.name AS kubernetes_cluster_name,
+       [l IN labels(cluster) WHERE l <> 'ComputeCluster'] AS managed_cluster_labels,
+       cluster.id AS managed_cluster_id,
+       cluster._ont_control_plane_public_access AS control_plane_public_access,
+       cluster.exposed_internet AS exposed_internet
+LIMIT 100
+```
+
+A null `managed_cluster_id` means no managed-cluster mapping was synced for that Kubernetes cluster, not that its control plane is private.
+
 ## Ingress and service workload exposure
 
 ```cypher

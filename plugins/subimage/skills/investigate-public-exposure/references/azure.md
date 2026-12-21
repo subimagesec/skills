@@ -111,3 +111,21 @@ RETURN server.id AS sql_server_id,
        END AS firewall_rule_exposure_class
 LIMIT 100
 ```
+
+## AKS control-plane exposure
+
+Use for AKS public API server questions. This proves control-plane exposure, not workload exposure. AKS clusters have no `MAPS_TO` edge to `KubernetesCluster`, so match on the AKS node itself.
+
+```cypher
+MATCH (cluster:AzureKubernetesCluster)
+WHERE cluster.id = $value
+   OR cluster.name = $value
+   OR cluster.fqdn = $value
+RETURN cluster.id AS aks_cluster_id,
+       cluster.name AS aks_cluster_name,
+       cluster.location AS location,
+       cluster.fqdn AS fqdn,
+       cluster.api_server_public_access AS api_server_public_access,
+       cluster._ont_control_plane_public_access AS ont_control_plane_public_access
+LIMIT 100
+```
