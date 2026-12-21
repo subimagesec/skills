@@ -93,7 +93,7 @@ Start with cross-provider pivots so you do not miss long chains:
 - **EC2 direct exposure**: Look for a public IP/public DNS plus `AWSIpPermissionInbound` rules connected to `AWSIpRange` values such as `0.0.0.0/0` or `::/0`. Include protocol and port range, and note whether the rule reaches the instance through a security group or network interface.
 - **ALB/NLB/classic ELB**: Check internet-facing scheme, listeners, security group rules for ALB/classic ELB, and `EXPOSE` target edges to instances, private IPs, Kubernetes pods/containers, or ECS containers. Internal load balancers can also have `EXPOSE` target edges, so publicness must come from the load balancer path. NLB exposure can be scheme/listener based even without a security group.
 - **ECS**: Prefer `LoadBalancer-[:EXPOSE]->Container` when present. If absent, reconstruct ALB/NLB to private IP to network interface to `AWSECSTask` to `AWSECSContainer`, then walk `WORKLOAD_PARENT` to `AWSECSService`/`AWSECSCluster`.
-- **EKS control plane**: Check `AWSEKSCluster.endpoint_public_access`, `_ont_control_plane_public_access`, and `exposed_internet`. CIDR-restricted public endpoints can still be public control-plane exposure; report the CIDR limitation if modeled.
+- **EKS control plane**: The native field is `AWSEKSCluster.endpoint_public_access`. Public access CIDRs are not modeled, so a public endpoint may still be CIDR-restricted; say so instead of calling it open to the whole internet.
 - **Kubernetes on EKS**: Check `KubernetesIngress` or `KubernetesService` `USES_LOAD_BALANCER`, service `TARGETS` pod, pod/container targets, and `EXPOSE` edges from AWS load balancers.
 - **API Gateway**: For REST APIs, inspect endpoint type, execute-api disablement, stage/resource/method/integration nodes, and anonymous policy/access fields. For API Gateway v2, graph coverage may be thinner; report front-door evidence and any missing route/integration modeling.
 - **Lambda**: Check `anonymous_access` and `anonymous_actions` for function URL or resource-policy exposure. If reached by API Gateway or ALB, classify as public front door to function rather than direct anonymous Lambda unless the function policy proves direct access.
@@ -103,6 +103,8 @@ Start with cross-provider pivots so you do not miss long chains:
 #### Kubernetes
 
 - Separate **control-plane exposure** from **workload exposure**.
+- For control-plane exposure, start with `ComputeCluster._ont_control_plane_public_access`. It is set on EKS, GKE, and AKS clusters, so one query covers every managed cluster. On a `KubernetesCluster` node it is null; walk to the managed cluster with the template in `references/kubernetes.md`, which falls back to a name match when `MAPS_TO` is missing.
+- Each provider names its native control-plane field differently (see the provider sections below). A property from one provider reads as null on another provider's node, so when a column is null on every row, the usual cause is a field the label does not have. Before you report a gap, call `subimageGetNodesSchema` on the node's label and use the fields it lists. Only when the listed field is still null, check module coverage and report the gap.
 - For workload exposure, follow:
   - `KubernetesService` type `LoadBalancer` or service `USES_LOAD_BALANCER` to load balancer to pod/container targets.
   - `KubernetesIngress` to load balancer and `TARGETS` service, then service to pod/container.
@@ -119,14 +121,14 @@ Start with cross-provider pivots so you do not miss long chains:
 - **Compute instances**: Check public access config plus `GCPFirewall` / `GCPIpRule` allow paths from `0.0.0.0/0`, including higher-priority deny rules if modeled.
 - **Cloud SQL**: Check `GCPCloudSQLAuthorizedNetwork` values such as `0.0.0.0/0`.
 - **GCS buckets**: Check `_ont_public`, public ACL, public IAM binding, and public access prevention.
-- **GKE control plane**: Check control-plane public access fields and distinguish endpoint exposure from workload exposure.
+- **GKE control plane**: The native field is `GKECluster.control_plane_public_access`. It is true when either the DNS endpoint or the public IP endpoint accepts internet traffic; the GKE template in `references/gcp.md` returns the fields that say which one, and whether authorized networks narrow it.
 
 #### Azure
 
 - **Virtual machines**: Check `AzurePublicIPAddress` to NIC to `AzureVirtualMachine`, then network security group rules from `Internet`, `*`, `0.0.0.0/0`, or equivalent sources to the relevant destination port.
 - **Load balancers**: Check `AzureLoadBalancer` frontend public IP, rules, backend pool, NIC, VM, and `EXPOSE` edges. Public LB to private VM is front-door exposure, not direct VM public IP exposure.
 - **Application Gateway/App Service/Function App**: DNS/default host names can prove public front-door naming, but direct reachability depends on public network access, private endpoints, access restrictions, and provider-specific fields. Report missing modeling when those fields are absent.
-- **AKS control plane**: Check public/private control-plane flags where modeled.
+- **AKS control plane**: The native field is `AzureKubernetesCluster.api_server_public_access`.
 - **SQL/Cosmos/Blob**: Check public network access/firewall rules for SQL/Cosmos and container public access for Blob Storage.
 - **Azure Firewall**: Treat `PROTECTS` or topology edges as context, not proof that a path is allowed, unless effective rules are modeled.
 

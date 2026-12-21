@@ -144,13 +144,22 @@ property does not exist and returns null on every row.
 
 ```cypher
 MATCH (c:KubernetesCluster) WHERE c.name = '<CLUSTER_NAME>'
-OPTIONAL MATCH (eks:AWSEKSCluster)-[:MAPS_TO]->(c)
+OPTIONAL MATCH (mapped:ComputeCluster)-[:MAPS_TO]->(c)
+OPTIONAL MATCH (candidate:ComputeCluster)
+WHERE mapped IS NULL
+  AND candidate._ont_name = c.name
+  AND candidate._ont_control_plane_public_access IS NOT NULL
+WITH c, mapped, coalesce(mapped, candidate) AS managed
 RETURN c.name AS cluster, c.id AS cluster_id,
-       eks.name AS eks_cluster, eks.region AS region,
-       eks.exposed_internet AS eks_api_exposed,
-       eks.endpoint_public_access AS endpoint_public_access, eks.version AS version
+       CASE WHEN mapped IS NOT NULL THEN 'MAPS_TO' WHEN managed IS NOT NULL THEN 'name' END AS matched_by,
+       [l IN labels(managed) WHERE l <> 'ComputeCluster'] AS managed_labels,
+       managed.id AS managed_cluster_id, managed._ont_region AS region,
+       managed._ont_version AS version,
+       managed._ont_control_plane_public_access AS control_plane_public_access
 LIMIT 5
 ```
+
+The managed cluster can be EKS, GKE, or AKS, so read the ontology field, not one provider's native field: `endpoint_public_access` exists only on EKS and reads as null on GKE and AKS. Many clusters have no `MAPS_TO` edge, so the query falls back to a name match; a `name` match with more than one row is ambiguous, so confirm the region or account before you report it.
 
 ### Namespaces
 

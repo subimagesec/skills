@@ -237,7 +237,7 @@ LIMIT 100
 
 ## EKS control-plane exposure
 
-Use for EKS public endpoint questions. This proves control-plane exposure, not workload exposure.
+Use for EKS public endpoint questions. This proves control-plane exposure, not workload exposure. Public access CIDRs and private endpoint access are not modeled; report a public endpoint as possibly CIDR-restricted. Answer from `endpoint_public_access` or `_ont_control_plane_public_access`: `exposed_internet` is only ever set to true, so a null value does not prove the endpoint is private.
 
 ```cypher
 MATCH (cluster:AWSEKSCluster)
@@ -250,10 +250,7 @@ RETURN cluster.id AS eks_cluster_id,
        cluster.arn AS eks_cluster_arn,
        cluster.endpoint AS endpoint,
        cluster.endpoint_public_access AS endpoint_public_access,
-       cluster.endpoint_private_access AS endpoint_private_access,
-       cluster.public_access_cidrs AS public_access_cidrs,
        cluster.exposed_internet AS exposed_internet,
-       cluster.exposed_internet_type AS exposed_internet_type,
        cluster._ont_control_plane_public_access AS ont_control_plane_public_access,
        type(r_cluster) AS kubernetes_mapping_relationship,
        k8s.id AS kubernetes_cluster_id,

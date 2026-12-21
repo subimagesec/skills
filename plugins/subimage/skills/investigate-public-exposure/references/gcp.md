@@ -148,3 +148,27 @@ RETURN bucket.id AS bucket_id,
        binding.members AS binding_members
 LIMIT 100
 ```
+
+## GKE control-plane exposure
+
+Use for GKE public endpoint questions. This proves control-plane exposure, not workload exposure. `control_plane_public_access` is true when the DNS endpoint or the public IP endpoint accepts internet traffic: `dns_endpoint_enabled` and `public_ip_endpoint_enabled` say which. A legacy `endpoint` IP alone does not mean IP access is on. Requests still need IAM and RBAC, and `master_authorized_networks` restricts the IP endpoint to listed CIDRs.
+
+```cypher
+MATCH (cluster:GKECluster)
+WHERE cluster.id = $value
+   OR cluster.name = $value
+   OR cluster.resource_name = $value
+OPTIONAL MATCH (cluster)-[:MAPS_TO]->(k8s:KubernetesCluster)
+RETURN cluster.id AS gke_cluster_id,
+       cluster.name AS gke_cluster_name,
+       cluster.location AS location,
+       cluster.control_plane_public_access AS control_plane_public_access,
+       cluster.dns_endpoint_enabled AS dns_endpoint_enabled,
+       cluster.public_ip_endpoint_enabled AS public_ip_endpoint_enabled,
+       cluster.master_authorized_networks AS master_authorized_networks,
+       cluster.private_nodes AS private_nodes,
+       cluster.exposed_internet AS exposed_internet,
+       cluster._ont_control_plane_public_access AS ont_control_plane_public_access,
+       k8s.id AS kubernetes_cluster_id
+LIMIT 100
+```
