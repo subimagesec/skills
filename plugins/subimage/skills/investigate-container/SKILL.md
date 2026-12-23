@@ -1,6 +1,6 @@
 ---
 name: investigate-container
-description: Investigate containers, images, and Kubernetes/EKS clusters in Subimage. Three modes - trace an image's provenance (registry, running workloads, source repo, CVEs); audit a cluster's internet exposure (services, ingress, public-IP nodes); or reconcile EKS node counts (filter terminated EC2 still linked to a cluster). Use when the user pastes an image URI/digest, asks "where does this image run", "what's exposed in cluster X", "audit cluster attack surface", or "why is the EKS node count wrong".
+description: Investigate containers, images, and Kubernetes/EKS clusters in Subimage. Three modes - trace an image's provenance (image repository, running workloads, source repo, CVEs); audit a cluster's internet exposure (services, ingress, public-IP nodes); or reconcile EKS node counts (filter terminated EC2 still linked to a cluster). Use when the user pastes an image reference or digest, asks "where does this image run", "what's exposed in cluster X", "audit cluster attack surface", or "why is the EKS node count wrong".
 ---
 
 # Investigate containers and clusters
@@ -9,7 +9,7 @@ description: Investigate containers, images, and Kubernetes/EKS clusters in Subi
 
 One skill, three investigation modes over container/Kubernetes data in the Subimage graph:
 
-- **Mode 1: Image provenance**: given an image URI / tag / digest, resolve the full chain: registry repository → running workloads (Container → Pod → Service, and Functions) → source repo (`PACKAGED_FROM`) → vulnerabilities.
+- **Mode 1: Image provenance**: given an image reference or digest, resolve the chain: image repository → running workloads (Container → Pod → Service, and Functions) → source repo → vulnerabilities.
 - **Mode 2: Cluster exposure**: given a cluster name, enumerate the internet-facing surface: LoadBalancer/NodePort services, ingress, public-IP nodes, and everything flagged `exposed_internet=true`.
 - **Mode 3: Node reconciliation**: when EKS node counts look inflated, separate `running` EC2 instances from terminated/stopped ones still linked by `MEMBER_OF_EKS_CLUSTER`.
 
@@ -25,13 +25,13 @@ One skill, three investigation modes over container/Kubernetes data in the Subim
 
 ## Picking the mode
 
-- Input looks like an image (a digest, a repository path with a tag, or a registry URI) → Mode 1.
+- Input looks like an image (a digest, or an image name with a tag) → Mode 1.
 - Input is a cluster name, or the question is about exposure/attack surface → Mode 2.
 - Question is about node counts looking wrong / stale graph data → Mode 3.
 
 ## Prerequisites
 
-- Relevant module synced (`subimageListModules`): ECS/EKS/Kubernetes for cluster modes, ECR/GAR/GitLab for registry data, GitHub for source provenance.
+- Relevant module synced (`subimageListModules`): ECS, EKS, or Kubernetes for cluster modes; ECR, GAR, or GitLab for image repositories; GitHub for source provenance.
 - The CVE section of Mode 1 reads `:VulnerabilitySignal:Signal` nodes off the image; see the Step 5 template in `references/cypher-templates.md`.
 - All Cypher follows `subimage:build-cypher-query` discipline: schema-validate labels/properties with `subimageGetNodesSchema` / `searchModelQueries` before trusting a template, then run with `subimageRunCypher`. Templates live in `references/cypher-templates.md` and are starting points, not guarantees.
 
@@ -45,10 +45,10 @@ The graph retains `AWSEC2Instance` nodes with `state != 'running'` (terminated/s
 
 Run the § Image Provenance queries from the templates, threading the resolved `image_id` from step 1 into the rest:
 
-1. **Resolve the image node**: by digest, exact tag URI, or fuzzy partial match. If several images match, list them and ask which (or report all if fewer than ~5).
-2. **Registry repository**: ECR / GCP Artifact Registry / GitLab.
+1. **Resolve the image node**: by digest, exact tag, or fuzzy partial match. If several images match, list them and ask which (or report all if fewer than ~5).
+2. **Image repository**: ECR, GAR, or GitLab.
 3. **Running workloads**: Containers (`state = 'running'`) → Pod → Service for cluster-backed providers, or Container → Service directly for serverless (Cloud Run); plus Functions.
-4. **Source origin**: `PACKAGED_FROM` → GitHub repo + the path the image was built from.
+4. **Source origin**: the GitHub repo and the path the image came from, via the Step 4 template.
 5. **Vulnerabilities**: `:VulnerabilitySignal:Signal` affecting the image, via the Step 5 CVE template. The template returns both open and accepted rows, so bucket them by the `status` column: an accepted CVE is one a human signed off on, and folding it into the open count overstates the backlog. Omit the `+<n> accepted` clause when there are none.
 
 ### Mode 2: Cluster exposure
@@ -68,7 +68,7 @@ In-chat report (no file output). Tag resources with `[[entity:<Label>:<id>|<name
 
 ## (Mode 1) Image provenance
 - identity: digest <…>, tags <…>
-- registry: [[entity:AWSECRRepository:<id>|<name>]]
+- repository: [[entity:AWSECRRepository:<id>|<name>]]
 - running workloads: [[entity:Container:<id>|<name>]] in pod <…> / service <…> (+<rest>)
 - source: [[entity:GitHubRepository:<id>|<org/repo>]] (built from <path>)
 - vulns: <n> open CVEs (<n> critical, <n> high)<, +<n> accepted>; top: <CVE> (CVSS <x>, KEV <y/n>)
@@ -93,7 +93,7 @@ When the biggest risk is a condition that can come back, such as a workload expo
 ## Anti-patterns
 
 - Counting cluster nodes without `WHERE ec2.state = 'running'`. This is the documented cause of inflated counts; always filter.
-- Trusting a template label/relationship without schema-validating it. Container/K8s labels (`Image`, `Container`, `ComputePod`, `KubernetesService`, `AWSEKSCluster`) drift; an unvalidated `MATCH` silently returns nothing.
+- Trusting a template label/relationship without schema-validating it. Container and Kubernetes labels (`Image`, `Container`, `ComputePod`, `KubernetesService`, `AWSEKSCluster`) drift; an unvalidated `MATCH` silently returns nothing.
 - Reading severity or KEV from properties named `severity` or `kev`. The properties are `base_severity` (null often enough to need the score fallback) and `is_kev`.
 - Running all three modes when the user asked about one. Pick the mode; offer the others as follow-ups.
 - Reformatting raw query output as a wall-of-text table. Summarize and tag the notable resources.
