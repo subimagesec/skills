@@ -120,19 +120,19 @@ Use the layer relationship pattern returned by `subimageGetNodesSchema`; use `(:
 
 Use this order:
 
-- **Application dependency**: package appears in the app's dependency declarations or in an app layer whose history adds application dependencies or builds the app.
-- **Base or parent image**: vulnerable package is on an early layer, layer history comes from the parent image, and the same layer is shared across many images.
-- **Build tooling copied into runtime**: package comes from build-time toolchain dependencies, but the runtime image copies those directories or binaries forward.
+- **Application dependency**: the repository declares the package, or the layer that holds it belongs to the application.
+- **Base or parent image**: the package sits on an early layer that came from the parent image, and the same layer is shared across many images.
+- **Build tooling in the final image**: the package belongs to tools used to produce the app, and those files are still present in the final image.
 - **Scanner-only ambiguity**: graph has the package/finding but no usable layer history or repo evidence. Say unresolved.
 
 Only use layer evidence when a CVE/Issue finding or another source ties the package to a layer and that layer is verified as a member of the selected image. `TrivyImageFinding` is shared by vulnerability id, so a `layer_diff_id` that is not present in the selected image is not attribution for that image.
 
 Treat `ImageLayer.history` as supporting evidence, not a classifier:
 
-- A hit in the app's dependency declarations establishes application ownership even when layer history is unavailable.
+- A hit in the repository's dependency declarations establishes application ownership even when layer history is unavailable.
 - A verified early, widely shared layer whose history comes from the base filesystem or the parent image supports base/parent origin.
-- A verified app dependency layer plus matching repo evidence supports application-dependency origin.
-- A layer that copies files in supports copied build tooling only when the repository shows those files moving between build stages.
+- A verified application layer plus matching repo evidence supports application-dependency origin.
+- Build-tooling origin needs repository evidence that those files reach the final image.
 - Metadata-only history (`is_empty` is true, or the step only changes image metadata) does not introduce filesystem packages.
 
 For a package-only request without repo evidence or package-to-layer attribution, report origin as unresolved; do not classify an arbitrary image layer.
@@ -146,7 +146,7 @@ Do not equate present with exploitable. Say:
 - "Present" means the package exists in the scanned filesystem.
 - "Reachable" means a running process loads the vulnerable code path with attacker-controlled input.
 
-Check runtime code for imports, calls that start other programs, archive/XML/parsing paths, exposed endpoints that accept files, entry points users run by hand, and whether the affected files are copied into the runner stage. For DoS CVEs, identify what attacker-controlled input must reach the vulnerable function. If the package is base-image tooling and no runtime path uses it, classify as real package debt with weak reachability.
+Check whether application code imports or calls the affected code, whether it parses archives or XML with it, whether an exposed endpoint passes user files to it, and whether the affected files are present in the final image. For DoS CVEs, identify what attacker-controlled input must reach the vulnerable function. If the package is base-image tooling and no runtime path uses it, classify as real package debt with weak reachability.
 
 ## Output
 
@@ -160,7 +160,7 @@ Check runtime code for imports, calls that start other programs, archive/XML/par
 - fix: <fix version or none>
 
 ## Origin
-- classification: <application dependency | base image | build tooling copied into runtime | unresolved>
+- classification: <application dependency | base image | build tooling in the final image | unresolved>
 - evidence: <repo dependency hit, layer index, layer history summary, shared-layer count>
 
 ## Reachability
@@ -169,7 +169,7 @@ Check runtime code for imports, calls that start other programs, archive/XML/par
 - reason: <one or two lines>
 
 ## Recommendation
-<upgrade the package, move to a newer base image, remove copied tooling, monitor, or accept risk>
+<move to the fixed version, change the base image, remove the leftover tooling, monitor, or accept risk>
 ```
 
 ## Verification
