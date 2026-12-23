@@ -235,6 +235,32 @@ RETURN lb.id AS load_balancer_id,
 LIMIT 100
 ```
 
+## ECS tasks with no internet path
+
+Use for "is this ECS task private?" and "which ECS tasks are not reachable from the internet?". `exposed_internet` alone cannot answer them: it is only ever set to true. Remove the `$value` filter to cover every task.
+
+```cypher
+MATCH (task:AWSECSTask)
+WHERE task.id = $value OR task.service_name = $value
+OPTIONAL MATCH (container:AWSECSContainer)-[:WORKLOAD_PARENT]->(task)
+WITH task, collect(container.name) AS containers,
+     any(exposed IN collect(container.exposed_internet) WHERE exposed) AS exposed
+RETURN CASE
+         WHEN exposed THEN 'exposed'
+         WHEN task.no_modeled_internet_path = true THEN 'no modeled internet path'
+         WHEN task.no_modeled_internet_path = false THEN 'not ruled out'
+         ELSE 'not checked'
+       END AS internet_path,
+       task.id AS task_id,
+       task.service_name AS service_name,
+       task.last_status AS last_status,
+       containers
+ORDER BY internet_path, service_name
+LIMIT 200
+```
+
+Count each group before you list it, because `LIMIT` can hide rows. For a "not ruled out" task, run the ECS load balancer template above to look for the path.
+
 ## EKS control-plane exposure
 
 Use for EKS public endpoint questions. This proves control-plane exposure, not workload exposure. Public access CIDRs and private endpoint access are not modeled; report a public endpoint as possibly CIDR-restricted. Answer from `endpoint_public_access` or `_ont_control_plane_public_access`: `exposed_internet` is only ever set to true, so a null value does not prove the endpoint is private.
