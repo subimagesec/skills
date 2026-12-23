@@ -33,7 +33,7 @@ Answers why a package exists on an image and whether "present" means "reachable.
 ## Prerequisites
 
 - Authenticated Subimage MCP server with vulnerability and container image scan data.
-- Local source repo access is optional, but use it when available to check dependency declarations, pinned-version files, container build files, and build scripts.
+- Local source repo access is optional, but use it when available to search the repository for the package.
 - All Cypher follows `subimage:build-cypher-query` discipline: validate labels/properties with `subimageGetNodesSchema` or `searchModelQueries` before trusting a template, then run bounded read-only queries with `subimageRunCypher`.
 
 ## Workflow
@@ -67,7 +67,7 @@ WHERE v.status IN ['active', 'accepted']
   AND toLower(p.name) CONTAINS toLower('<PACKAGE_NAME>')
   AND EXISTS { (p)-[:DEPLOYED]->(i) }
 OPTIONAL MATCH (p)-[:SHOULD_UPDATE_TO]->(fix:TrivyFix)-[:APPLIES_TO]->(f)
-RETURN DISTINCT p.name AS package, p.version AS installed, p.type AS package_type,
+RETURN DISTINCT p.name AS package, p.version AS package_version, p.type AS package_type,
        fix.version AS fixed_in, m.id AS cve, v.status AS status,
        v.service_image AS service_image, i.id AS image_digest
 ORDER BY package, cve
@@ -102,7 +102,7 @@ Use the result to pin `<PACKAGE_NAME>`, `<PACKAGE_VERSION>`, `<PACKAGE_TYPE>` (t
 
 ### 2. Check application ownership before graph archaeology
 
-If a local repo is available, search its dependency declarations and pinned-version files for `<PACKAGE_NAME>` and `<PACKAGE_VERSION>`: the files for the package's language ecosystem, OS package steps, and package steps in the container build file. A hit in the app's own dependency declarations is app-owned evidence. No hit is not proof of base image origin; continue to graph.
+If a local repo is available, search it for `<PACKAGE_NAME>` and `<PACKAGE_VERSION>`. A hit in the app's own dependency declarations is app-owned evidence. No hit is not proof of base image origin; continue to graph.
 
 ### 3. Trace package to image and layer
 
@@ -121,7 +121,7 @@ Use the layer relationship pattern returned by `subimageGetNodesSchema`; use `(:
 Use this order:
 
 - **Application dependency**: package appears in the app's dependency declarations or in an app layer whose history adds application dependencies or builds the app.
-- **Base or parent image**: vulnerable package is on an early layer, layer history is a parent image/runtime setup step, and the same layer is shared across many images.
+- **Base or parent image**: vulnerable package is on an early layer, layer history comes from the parent image, and the same layer is shared across many images.
 - **Build tooling copied into runtime**: package comes from build-time toolchain dependencies, but the runtime image copies those directories or binaries forward.
 - **Scanner-only ambiguity**: graph has the package/finding but no usable layer history or repo evidence. Say unresolved.
 
@@ -130,10 +130,10 @@ Only use layer evidence when a CVE/Issue finding or another source ties the pack
 Treat `ImageLayer.history` as supporting evidence, not a classifier:
 
 - A hit in the app's dependency declarations establishes application ownership even when layer history is unavailable.
-- A verified early, widely shared layer with base-filesystem or runtime-setup history supports base/parent origin.
+- A verified early, widely shared layer whose history comes from the base filesystem or the parent image supports base/parent origin.
 - A verified app dependency layer plus matching repo evidence supports application-dependency origin.
-- A `COPY` layer supports copied build tooling only when the container build file or repository shows the relevant files crossing stages.
-- Metadata-only history (`is_empty` is true, or the step only sets image configuration such as the working directory, the user, what runs at start, declared ports, or a health check) does not introduce filesystem packages.
+- A layer that copies files in supports copied build tooling only when the repository shows those files moving between build stages.
+- Metadata-only history (`is_empty` is true, or the step only changes image metadata) does not introduce filesystem packages.
 
 For a package-only request without repo evidence or package-to-layer attribution, report origin as unresolved; do not classify an arbitrary image layer.
 
@@ -169,7 +169,7 @@ Check runtime code for imports, calls that start other programs, archive/XML/par
 - reason: <one or two lines>
 
 ## Recommendation
-<bump package, bump base image, rebuild image, remove copied tooling, monitor, or accept risk>
+<upgrade the package, move to a newer base image, remove copied tooling, monitor, or accept risk>
 ```
 
 ## Verification
