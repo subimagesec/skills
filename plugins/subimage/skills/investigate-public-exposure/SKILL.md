@@ -1,6 +1,6 @@
 ---
 name: investigate-public-exposure
-description: Determine why a Subimage asset, domain, bucket, CDN distribution, load balancer, Kubernetes workload, serverless function, database, public IP, or cloud storage resource is publicly reachable. Use when the user asks "why is this public", "what exposes this asset", "is this exposed by CloudFront/S3", "is this exposed by a load balancer, security group, API gateway, ingress, Cloud Run, ECS, or EKS", or "explain the public exposure cause".
+description: Determine why a Subimage asset, domain, bucket, CDN distribution, load balancer, Kubernetes workload, serverless function, database, public IP, or cloud storage resource is publicly reachable. Use when the user asks "why is this public", "what exposes this asset", "is this exposed by CloudFront/S3", "is this exposed by a load balancer, security group, API gateway, ingress, Cloud Run, ECS, or EKS", "which ECS tasks are not reachable from the internet", or "explain the public exposure cause".
 ---
 
 # Investigate public exposure
@@ -25,6 +25,7 @@ Answer four questions:
 - "Is this EKS or Kubernetes workload exposed through ingress or service type LoadBalancer?"
 - "Is this Cloud Run service, Lambda, API Gateway, Azure Function, or Cloud Function public?"
 - "Explain why this finding says the resource is internet-exposed."
+- "Is this ECS task private?" or "Which ECS tasks are not reachable from the internet?"
 
 Do not use this skill for pure ownership lookup. If the user only asks who owns an IP/domain, use `subimage:investigate-ip`. If ownership lookup finds a public asset and the user asks why it is public, continue here.
 
@@ -45,6 +46,7 @@ Ask for a missing value only when needed:
 - Use `references/cypher-templates.md` only as a routing index, then load just the relevant provider or query-family file. Treat templates as probes, not proof, until adjusted to the live schema.
 - Prefer provider-independent ontology pivots when they exist: `PublicIP`, `LoadBalancer`, `DNSRecord`, `ObjectStorage`, `Function`, `Database`, `ComputeInstance`, `ComputeCluster`, `ComputeService`, `ComputePod`, `Container`, and `Snapshot`.
 - Provider analysis fields such as `exposed_internet`, `exposed_internet_type`, `_ont_public`, `anonymous_access`, and `anonymous_actions` are useful evidence, but they are not always enough to explain the cause. Reconstruct the raw path when the user asks "why".
+- A null `exposed_internet` does not mean private. Some analyses only ever write `true`, including every AWS one, so null means "not shown to be exposed". Never list assets as private or not reachable because the field is null. For ECS, use the three-state check in the AWS section. For anything else, say that no exposure path was found and name what was checked.
 - `EXPOSE` edges identify a front-door-to-target path, but they are not proof that the front door is public. Check the exposing node's publicness, scheme, listener, security-rule path, and relationship metadata before using the edge as public-exposure evidence.
 - Distinguish public front door from direct public backend. A private pod behind an internet-facing ALB is public through the ALB, not necessarily directly public.
 - If a schema-directed query returns nothing but a rollup says the asset is exposed, treat that as a diagnostic moment: inspect module status, analysis-job coverage, and nearby raw paths before concluding the graph is wrong.
@@ -93,6 +95,7 @@ Start with cross-provider pivots so you do not miss long chains:
 - **EC2 direct exposure**: Look for a public IP/public DNS plus `AWSIpPermissionInbound` rules connected to `AWSIpRange` values such as `0.0.0.0/0` or `::/0`. Include protocol and port range, and note whether the rule reaches the instance through a security group or network interface.
 - **ALB/NLB/classic ELB**: Check internet-facing scheme, listeners, security group rules for ALB/classic ELB, and `EXPOSE` target edges to instances, private IPs, Kubernetes pods/containers, or ECS containers. Internal load balancers can also have `EXPOSE` target edges, so publicness must come from the load balancer path. NLB exposure can be scheme/listener based even without a security group.
 - **ECS**: Prefer `LoadBalancer-[:EXPOSE]->Container` when present. If absent, reconstruct ALB/NLB to private IP to network interface to `AWSECSTask` to `AWSECSContainer`, then walk `WORKLOAD_PARENT` to `AWSECSService`/`AWSECSCluster`.
+- **ECS, "is it private?"**: Read `no_modeled_internet_path` on `AWSECSTask` or `AWSECSContainer` next to the container's `exposed_internet`. It has three states: `true` means the graph was checked and no path it models reaches the task, `false` means exposure could not be ruled out (it does not mean exposed), and null means the task was not checked. Report the three groups separately, and never fold `false` or null into "private". Even `true` covers only the paths the graph models, so say "no modeled internet path" rather than "unreachable". Use the "ECS tasks with no internet path" template in `references/aws.md`.
 - **EKS control plane**: The native field is `AWSEKSCluster.endpoint_public_access`. Public access CIDRs are not modeled, so a public endpoint may still be CIDR-restricted; say so instead of calling it open to the whole internet.
 - **Kubernetes on EKS**: Check `KubernetesIngress` or `KubernetesService` `USES_LOAD_BALANCER`, service `TARGETS` pod, pod/container targets, and `EXPOSE` edges from AWS load balancers.
 - **API Gateway**: For REST APIs, inspect endpoint type, execute-api disablement, stage/resource/method/integration nodes, and anonymous policy/access fields. For API Gateway v2, graph coverage may be thinner; report front-door evidence and any missing route/integration modeling.
@@ -215,6 +218,7 @@ When the cause is a misconfiguration that can come back, and no rule in `subimag
 - Treating `anonymous_access`, `exposed_internet`, or `_ont_public` as sufficient explanation without checking raw evidence when the user asks "why".
 - Claiming direct backend exposure when the evidence only proves a public front door.
 - Claiming an asset is not public when the relevant module is degraded, disabled, or stale.
+- Answering "which are private?" with every asset whose `exposed_internet` is null.
 - Treating Cloudflare DNS or a DNS CNAME as proof that the origin is directly reachable.
 - Using unbounded graph walks.
 - Interpolating unsafe user input into Cypher. Use parameters when the tool supports them; if a tool only accepts a query string, quote exact literals safely and keep probes narrow.
