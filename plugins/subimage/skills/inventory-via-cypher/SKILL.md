@@ -92,6 +92,7 @@ node's `id`.
 | containers | `:Container` | name, image, image_digest, state, cpu, memory, region, namespace, health_status (all `_ont_*`) |
 | compute clusters | `:ComputeCluster` | name, endpoint, region, status, version (all `_ont_*`) |
 | container registries | `:ContainerRegistry` | name, created_at, location, size_bytes, uri (all `_ont_*`) |
+| container images | `:Image` | digest, uri, architecture, os, source_uri, source_revision (all `_ont_*`) |
 | databases | `:Database` | name, type, version, port, encrypted, location (all `_ont_*`) |
 | object storage | `:ObjectStorage` | name, location, encrypted, versioning, public (all `_ont_*`) |
 | functions | `:Function` | name, runtime, memory, timeout, deployment_type (all `_ont_*`) |
@@ -124,6 +125,11 @@ Traps worth naming:
   are `:Tenant` too. Filter on `_ont_source` when the user asks for one provider.
   A native label answers a product the user named, one label, never a union,
   unless that product's table row lists several labels.
+- an `:Image` often has no `_ont_uri`: ECR and Google images are named only by
+  their tags, and a multi-platform tag can point to the list instead. Name one
+  with `coalesce(n._ont_uri, head([(n)<-[:CONTAINS_IMAGE*0..1]-()<-[:IMAGE]-(t:ImageTag) | t.uri]))`.
+  `:Image` is one platform's image; the multi-platform list is
+  `:ImageManifestList`, so don't add the two counts.
 - `:ComputeCluster` double-counts EKS unless you exclude the Kubernetes twin:
   `WHERE NOT (n:KubernetesCluster AND EXISTS { (:AWSEKSCluster)-[:MAPS_TO]->(n) })`.
   `:AWSEKSCluster` is the current primary label; the unprefixed `:EKSCluster`
