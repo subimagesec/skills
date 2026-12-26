@@ -120,9 +120,11 @@ The graph is the source of truth. Be conservative.
    lookup. Narrow to `'default'` when the user asked for the environment-wide
    picture, or when the same path is coming back once per context.
 2. If empty: "No known attack path involves `<ASSET_ID>` right now. The asset may still be at risk via paths the engine has not modeled. Want me to run the n+1 extension hunt (Mode C) starting from this asset?" This reassurance is only sound with the capacity join above.
-3. If non-empty: list every path with its full `id`, title, and criticality, then pick
-   the top 1 to 3 and run Mode A on each. Never shorten a path id: the user needs the
-   whole value to open the path in Subimage or to ask for Mode A on it.
+3. If non-empty: list the paths the query returned, each with its full `id`, title,
+   and criticality, then pick the top 1 to 3 and run Mode A on each. Never shorten a
+   path id: the user needs the whole value to open the path in Subimage or to ask for
+   Mode A on it. If the query returned 20 rows, say the list stops at the 20 most
+   critical paths and offer to fetch the rest.
 
 ### Mode C: hunt for n+1 extensions
 
