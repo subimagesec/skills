@@ -127,7 +127,7 @@ Traps worth naming:
   unless that product's table row lists several labels.
 - an `:Image` often has no `_ont_uri`: ECR and Google images are named only by
   their tags, and a multi-platform tag can point to the list instead. Name one
-  with `coalesce(n._ont_uri, head([(n)<-[:CONTAINS_IMAGE*0..1]-()<-[:IMAGE]-(t:ImageTag) | t.uri]))`.
+  with `coalesce(n._ont_uri, head([(n)<-[:CONTAINS_IMAGE*0..1]-()<-[:IMAGE]-(t:ImageTag) | coalesce(t._ont_uri, t.uri)]))`.
   `:Image` is one platform's image; the multi-platform list is
   `:ImageManifestList`, so don't add the two counts.
 - `:ComputeCluster` double-counts EKS unless you exclude the Kubernetes twin:
