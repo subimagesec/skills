@@ -123,7 +123,7 @@ The graph is the source of truth. Be conservative.
 3. If non-empty: list the paths the query returned, each with its full `id`, title,
    and criticality, then pick the top 1 to 3 and run Mode A on each. Never shorten a
    path id: the user needs the whole value to open the path in Subimage or to ask for
-   Mode A on it. If the query returned 20 rows, say the list stops at the 20 most
+   Mode A on it. If `total_count` is greater than 20, say the list stops at the 20 most
    critical paths and offer to fetch the rest.
 
 ### Mode C: hunt for n+1 extensions
